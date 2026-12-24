@@ -1,0 +1,12 @@
+<title>About {author.name}</title>
+<meta name="description" content="Get to know this native Spark Blog.">
+<article class="post">
+  <img class="avatar" src="/img/avatar.png" alt="{author.name}" width="88" height="88">
+  <h1>About me</h1>
+  <p class="lede">I built this blog using declarative HTML and SQL.</p>
+  <p>I've published <strong>{stats.n}</strong> {stats.n === 1 ? 'post' : 'posts'} and manage everything from the <a href="/admin">admin panel</a>.</p>
+  <p>The server is a native Rust executable. No application JavaScript is required.</p>
+</article>
+<spark-ssr>
+  stats = SELECT COUNT(*) AS n FROM posts WHERE published = 1
+</spark-ssr>

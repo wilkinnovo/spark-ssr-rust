@@ -59,16 +59,25 @@
 
     <section id="install">
       <p class="eyebrow">Get started</p>
-      <h2>Run your first page</h2>
-      <pre><code>mkdir my-app
+      <h2>Create an app</h2>
+      <pre><code>npm create spark-ssr-rust-app@beta my-app
+cd my-app
+npm install
+npm run dev</code></pre>
+      <p>For Bun, use <code>bun create spark-ssr-rust-app@beta my-app</code>, then <code>bun install</code> and <code>bun run dev</code>.</p>
+      <p>The starter includes a blog, SQLite, protected admin pages, forms and live updates. It creates local credentials and prints the initial login. Open the address printed by the server.</p>
+      <p><a href="guide.html">Read the guide</a> to learn how the starter is structured and how to build your own pages.</p>
+      <details>
+        <summary>Start with an empty project</summary>
+        <pre><code>mkdir my-app
 cd my-app
 npm init -y
 npm install spark-ssr-rust@beta
 mkdir pages
 printf '&lt;h1&gt;Hello, Spark!&lt;/h1&gt;\n' &gt; pages/index.html
 npx spark-ssr-rust dev</code></pre>
-      <p>The initial beta targets Linux x64 with glibc and OpenSSL 3. The CLI prints the local address. Once installed, the server does not need Node or Bun.</p>
-      <p>Use the <a href="guide.html">guide</a> for the database example, or read the <a href="reference.html">engine reference</a> for configuration and syntax.</p>
+      </details>
+      <p>The initial beta targets Linux x64 with glibc and OpenSSL 3. The server runs without Node or Bun after installation.</p>
     </section>
 
     <section id="compatibility">

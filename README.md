@@ -12,12 +12,28 @@ the optional browser code for live updates and navigation.
 [Full HTML Mode guide](docs/HTML-MODE.md) ·
 [Benchmarks](benchmarks/README.md)
 
-## Install the beta
+## Get started
 
-The first npm beta is for Linux x64 with glibc; the release workflow builds
-and verifies on Ubuntu 24.04 with OpenSSL 3. Other operating systems and
-architectures are not certified. A native executable runs without Node
-or Bun after installation.
+Generate a database app with a blog, private admin pages and live forms.
+The starter pins the published Linux x64 Rust beta.
+
+```sh
+npm create spark-ssr-rust-app@beta my-app
+cd my-app
+npm install
+npm run dev
+```
+
+Or start with `bun create spark-ssr-rust-app@beta my-app`, then
+`bun install` and `bun run dev`. The default port is 3000;
+set PORT to change it. The generator prints the initial author login
+and saves its random credentials privately in `.spark/`.
+
+### Start without the generator
+
+The initial native beta targets Linux x64 with glibc and OpenSSL 3.
+Other platforms are not certified. A native executable runs without
+Node or Bun after installation.
 
 ```sh
 mkdir my-app

@@ -1,0 +1,10 @@
+<title>Sign in · Spark Blog</title>
+<meta name="robots" content="noindex">
+<form class="panel login" method="post" action="/api/login" redirect="/admin">
+  <h2>Author sign-in</h2>
+  <template if="errors.auth"><p role="alert">{errors.auth}</p></template>
+  <label>Email <input type="email" name="email" value="{values.email}" autocomplete="username" required></label>
+  <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+  <button>Sign in</button>
+  <p class="hint">Use the private author credentials shown when your project was created.</p>
+</form>

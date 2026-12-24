@@ -59,17 +59,36 @@ those browser features work with JavaScript disabled.</p>
 native Full HTML Mode beta. The initial binary target is Linux x64
 with glibc. It does not replace the Bun-based Spark SSR package.</p>
 <h2 id="1-start-a-new-project">1. Start a new project</h2>
-<p>Install the separate native runtime and copy the included teaching app.</p>
-<pre><code class="language-sh">mkdir my-app
+<p>Use the app generator to create a ready-to-run database-backed blog.</p>
+<pre><code class="language-sh">npm create spark-ssr-rust-app@beta my-app
 cd my-app
+npm install
+npm run dev
+</code></pre>
+<p>Bun works too:</p>
+<pre><code class="language-sh">bun create spark-ssr-rust-app@beta my-app
+cd my-app
+bun install
+bun run dev
+</code></pre>
+<p>Open the address shown in the terminal. The default port is 3000;
+use <code>PORT=4100 npm run dev</code> for a different port. The generator creates a
+unique author password and session secret in the ignored <code>.spark/</code>
+directory. It prints the initial login once; signup is disabled by default.</p>
+<p>The starter has a blog, private admin dashboard, CRUD forms, SQLite,
+live todos and a background job. Use <code>npm run start</code> to serve the app
+and <code>npm run build</code> to produce its standalone native executable.</p>
+<p>You can also install the core without the generator. The small bookshelf
+example is included with it:</p>
+<pre><code class="language-sh">mkdir my-shelf
+cd my-shelf
 npm init -y
 npm install spark-ssr-rust@beta
 cp -R node_modules/spark-ssr-rust/examples/html-mode-guide/. .
 PORT=4100 npx spark-ssr-rust dev
 </code></pre>
-<p>Open http://127.0.0.1:4100. The bookshelf example uses a database,
-CRUD forms, and live updates. It is a local teaching app with public
-writes, not a ready-made production auth configuration.</p>
+<p>The bookshelf example is a local teaching app with public writes, not
+a ready-made production auth configuration.</p>
 <h3 id="project-structure">Project structure</h3>
 <pre><code class="language-text">my-app/
   pages/             # Pages, routes, layouts

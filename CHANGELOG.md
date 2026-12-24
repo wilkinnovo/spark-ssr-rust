@@ -1,5 +1,11 @@
 # Changelog
 
+## create-spark-ssr-rust-app 0.1.0-beta.1 (2026-12-24)
+
+- Generates a database app with a blog, private admin pages, live forms and todos.
+- Installs the published Spark SSR Rust beta instead of bundling an engine.
+- Creates local credentials and refuses to overwrite a non-empty project.
+
 ## spark-ssr-rust 0.1.0-beta.1 (2026-12-23)
 
 - Introduced the separate native Rust Full HTML Mode server beta on Linux x64.

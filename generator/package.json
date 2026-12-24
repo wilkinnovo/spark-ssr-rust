@@ -1,0 +1,20 @@
+{
+  "name": "create-spark-ssr-rust-app",
+  "version": "0.1.0-beta.1",
+  "description": "Create a Spark SSR Rust application with HTML, SQL and SQLite.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wilkinnovo/spark-ssr-rust.git",
+    "directory": "generator"
+  },
+  "homepage": "https://wilkinnovo.github.io/spark-ssr-rust/#install",
+  "bin": {
+    "create-spark-ssr-rust-app": "bin/index.mjs"
+  },
+  "files": ["bin", "template-ssr", "README.md", "LICENSE"],
+  "scripts": {"test": "node --test test/*.test.mjs"},
+  "engines": {"node": ">=18"},
+  "publishConfig": {"access": "public", "tag": "beta", "registry": "https://registry.npmjs.org"}
+}

@@ -1,0 +1,7 @@
+.spark/
+*.db
+*.db-wal
+*.db-shm
+dist-spark-ssr
+dist-html/
+node_modules/

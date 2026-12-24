@@ -1,0 +1,22 @@
+<title>{post ? post.title : 'Not found'} · {author.name}</title>
+<meta name="description" content="{post ? post.excerpt : 'This post does not exist.'}">
+<template if="post">
+  <article class="post">
+    <h1>{post.title}</h1>
+    <p class="meta">By {author.name} · {post.created_at}
+      <template if="!post.published"><span class="pill draft">draft preview</span></template>
+    </p>
+    <p class="lede">{post.excerpt}</p>
+    <div class="body">{post.body}</div>
+  </article>
+</template>
+<template else status="404">
+  <article class="post">
+    <h1>Not found</h1>
+    <p>This post doesn't exist or is a private draft.</p>
+    <a href="/">Back to posts</a>
+  </article>
+</template>
+<spark-ssr>
+  post = SELECT * FROM posts WHERE slug = :slug AND (published = 1 OR user_id = :session.id) LIMIT 1
+</spark-ssr>

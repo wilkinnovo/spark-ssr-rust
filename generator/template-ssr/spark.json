@@ -1,0 +1,17 @@
+{
+  "port": 3000,
+  "db": "sqlite://./dev.db",
+  "auth": {
+    "table": "users",
+    "identity": "email",
+    "mode": "guarded",
+    "signup": false,
+    "bootstrap": {
+      "identity": "ENV.SPARK_ADMIN_EMAIL",
+      "password": "ENV.SPARK_ADMIN_PASSWORD",
+      "name": "Spark Author"
+    }
+  },
+  "openapi": true,
+  "images": {"widths":[320,640,960]}
+}

@@ -1,0 +1,32 @@
+#!/bin/sh
+set -eu
+cd "$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+umask 077
+mkdir -p .spark
+# These local, random credentials are ignored by Git and never embedded in builds.
+random_hex() { od -An -N "$1" -tx1 /dev/urandom | tr -d ' \n'; }
+if [ -z "${SESSION_SECRET:-}" ]; then
+  if [ ! -s .spark/session-secret ]; then
+    set -C
+    if random_hex 32 > .spark/session-secret 2>/dev/null; then :; fi
+    set +C
+  fi
+  SESSION_SECRET="$(cat .spark/session-secret)"
+fi
+if [ -z "${SPARK_ADMIN_PASSWORD:-}" ]; then
+  if [ ! -s .spark/admin-password ]; then
+    set -C
+    if random_hex 16 > .spark/admin-password 2>/dev/null; then
+      printf 'Initial local author password: %s\n' "$(cat .spark/admin-password)"
+    fi
+    set +C
+  fi
+  SPARK_ADMIN_PASSWORD="$(cat .spark/admin-password)"
+fi
+SPARK_ADMIN_EMAIL="${SPARK_ADMIN_EMAIL:-author@example.invalid}"
+export SESSION_SECRET SPARK_ADMIN_PASSWORD SPARK_ADMIN_EMAIL
+if [ ! -x ./node_modules/.bin/spark-ssr-rust ]; then
+  printf "%s\n" "Install the spark-ssr-rust core first (bun install or npm install)." >&2
+  exit 1
+fi
+exec ./node_modules/.bin/spark-ssr-rust "$@"

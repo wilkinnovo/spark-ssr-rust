@@ -1,0 +1,20 @@
+<title>{author.name} · Spark Blog</title>
+<meta name="description" content="A blog powered by native Rust and Spark SSR HTML mode.">
+<header class="hero">
+  <img class="avatar" src="/img/avatar.png" alt="{author.name}" width="88" height="88">
+  <div>
+    <h1>{author.name}</h1>
+    <p class="lede">A blog made of HTML, SQL, and a native Rust runtime.</p>
+  </div>
+</header>
+<main>
+  <template each="post in posts">
+    <div import="/components/post-card" post="{post}"></div>
+  </template>
+  <template if="posts.length === 0">
+    <p class="empty">Nothing published yet. <a href="/admin">Write your first post.</a></p>
+  </template>
+</main>
+<spark-ssr>
+  posts = SELECT * FROM posts WHERE published = 1 ORDER BY created_at DESC, id DESC
+</spark-ssr>

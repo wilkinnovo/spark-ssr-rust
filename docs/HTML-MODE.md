@@ -16,20 +16,47 @@ with glibc. It does not replace the Bun-based Spark SSR package.
 
 ## 1. Start a new project
 
-Install the separate native runtime and copy the included teaching app.
+Use the app generator to create a ready-to-run database-backed blog.
 
 ```sh
-mkdir my-app
+npm create spark-ssr-rust-app@beta my-app
 cd my-app
+npm install
+npm run dev
+```
+
+Bun works too:
+
+```sh
+bun create spark-ssr-rust-app@beta my-app
+cd my-app
+bun install
+bun run dev
+```
+
+Open the address shown in the terminal. The default port is 3000;
+use `PORT=4100 npm run dev` for a different port. The generator creates a
+unique author password and session secret in the ignored `.spark/`
+directory. It prints the initial login once; signup is disabled by default.
+
+The starter has a blog, private admin dashboard, CRUD forms, SQLite,
+live todos and a background job. Use `npm run start` to serve the app
+and `npm run build` to produce its standalone native executable.
+
+You can also install the core without the generator. The small bookshelf
+example is included with it:
+
+```sh
+mkdir my-shelf
+cd my-shelf
 npm init -y
 npm install spark-ssr-rust@beta
 cp -R node_modules/spark-ssr-rust/examples/html-mode-guide/. .
 PORT=4100 npx spark-ssr-rust dev
 ```
 
-Open http://127.0.0.1:4100. The bookshelf example uses a database,
-CRUD forms, and live updates. It is a local teaching app with public
-writes, not a ready-made production auth configuration.
+The bookshelf example is a local teaching app with public writes, not
+a ready-made production auth configuration.
 
 ### Project structure
 

@@ -1,0 +1,68 @@
+<title>Manage · Spark Blog</title>
+<meta name="robots" content="noindex">
+<spark-ssr guard="session" redirect="/login" />
+<main class="admin">
+  <header class="admin-head">
+    <p>Signed in as <strong>{session.email}</strong></p>
+    <form method="post" action="/api/logout" redirect="/"><button class="ghost">Sign out</button></form>
+  </header>
+  <p role="status">{flash}</p>
+  <section class="panel">
+    <h2>Posts</h2>
+    <template each="p in posts" key="p.id">
+      <div class="row">
+        <span class="grow"><strong>{p.title}</strong>
+          <span :class="p.published ? 'pill live' : 'pill draft'">{p.published ? 'live' : 'draft'}</span>
+        </span>
+        <a href="/blog/{p.slug}">View</a>
+        <form method="post" action="/api/posts/{p.id}" redirect="/admin">
+          <input type="hidden" name="_method" value="PATCH">
+          <input type="hidden" name="published" value="{p.published ? 0 : 1}">
+          <button>{p.published ? 'Unpublish' : 'Publish'}</button>
+        </form>
+        <form method="post" action="/api/posts/{p.id}" redirect="/admin">
+          <input type="hidden" name="_method" value="DELETE"><button class="danger">Delete</button>
+        </form>
+      </div>
+    </template>
+    <template if="posts.length === 0"><p class="empty">No posts yet.</p></template>
+    <h3>New post</h3>
+    <form method="post" action="/api/posts" redirect="/admin" flash="Draft saved">
+      <label>Title <input name="title" placeholder="Title" required></label>
+      <label>Slug <input name="slug" placeholder="my-new-post" pattern="[A-Za-z0-9_-]+" required></label>
+      <label>Excerpt <input name="excerpt" placeholder="One-line excerpt"></label>
+      <label>Body <textarea name="body" rows="6" placeholder="Write…"></textarea></label>
+      <input type="hidden" name="published" value="0">
+      <button>Save draft</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>Private todos</h2>
+    <form class="row" method="post" action="/api/todos" redirect="/admin" flash="Todo added">
+      <input class="grow" name="title" placeholder="Something to do" required>
+      <input type="hidden" name="done" value="0"><button>Add</button>
+    </form>
+    <template each="t in todos" key="t.id">
+      <div class="row">
+        <span :class="t.done ? 'grow done' : 'grow'">{t.title}</span>
+        <form method="post" action="/api/todos/{t.id}" redirect="/admin">
+          <input type="hidden" name="_method" value="PATCH">
+          <input type="hidden" name="done" value="{t.done ? 0 : 1}">
+          <button>{t.done ? 'Undo' : 'Done'}</button>
+        </form>
+        <form method="post" action="/api/todos/{t.id}" redirect="/admin">
+          <input type="hidden" name="_method" value="DELETE"><button class="danger">Delete</button>
+        </form>
+      </div>
+    </template>
+  </section>
+  <section class="panel">
+    <h2>Background job log</h2>
+    <template each="event in starter_events"><p>{event.event} · {event.created_at}</p></template>
+    <template if="starter_events.length === 0"><p class="empty">Create a post to see the job run.</p></template>
+  </section>
+</main>
+<spark-ssr table="posts" seed="./seed/posts.json" />
+<spark-ssr table="todos" seed="./seed/todos.json" live />
+<spark-ssr table="starter_events" />
+<spark-ssr job="notify-author" on="insert:posts" />

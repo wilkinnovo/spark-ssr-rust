@@ -6,9 +6,14 @@ on:
   push:
     branches: [main]
     paths-ignore: ['docs/**', 'README.md', 'benchmarks/**', 'scripts/build-docs.mjs']
-    tags: ['v*']
+    tags: ['v*', 'create-v*']
   workflow_dispatch:
     inputs:
+      package:
+        description: Package to build or release
+        type: choice
+        options: [core, generator]
+        default: core
       publish:
         description: Publish the verified beta from main
         required: true
@@ -20,6 +25,7 @@ permissions:
 
 jobs:
   verify:
+    if: ${{ !startsWith(github.ref, 'refs/tags/create-v') && (github.event_name != 'workflow_dispatch' || inputs.package == 'core') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -61,7 +67,7 @@ jobs:
   publish:
     needs: verify
     # A private repository and ordinary CI pushes can never publish to npm.
-    if: github.event.repository.private == false && (startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && inputs.publish == true))
+    if: github.event.repository.private == false && (startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && inputs.publish == true && inputs.package == 'core'))
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -85,5 +91,73 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Create the GitHub prerelease
         run: node scripts/github-release.mjs . v
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  verify-generator:
+    if: ${{ !startsWith(github.ref, 'refs/tags/v') && (github.event_name != 'workflow_dispatch' || inputs.package == 'generator') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+      - name: Verify generator release version and ref
+        if: startsWith(github.ref, 'refs/tags/create-v') || (github.ref == 'refs/heads/main' && inputs.publish == true)
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          VERSION=$(node -p "require('./generator/package.json').version")
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            test "$GITHUB_REF_NAME" = "create-v$VERSION"
+          fi
+          node scripts/github-release.mjs generator create-v --dry-run
+      - name: Test generator and packed install
+        working-directory: generator
+        run: |
+          npm test
+          npm pack --pack-destination ..
+          VERSION=$(node -p "require('./package.json').version")
+          python3 test/installed.py "../create-spark-ssr-rust-app-$VERSION.tgz"
+      - name: Record tested archive checksum
+        run: sha256sum create-spark-ssr-rust-app-*.tgz > generator-SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: create-spark-ssr-rust-app
+          path: |
+            create-spark-ssr-rust-app-*.tgz
+            generator-SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
+
+  publish-generator:
+    needs: verify-generator
+    if: github.event.repository.private == false && (startsWith(github.ref, 'refs/tags/create-v') || (github.ref == 'refs/heads/main' && inputs.publish == true && inputs.package == 'generator'))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
+        with:
+          name: create-spark-ssr-rust-app
+      - name: Publish the exact tested generator beta
+        run: |
+          node scripts/npm-version-check.mjs
+          sha256sum -c generator-SHA256SUMS
+          VERSION=$(node -p "require('./generator/package.json').version")
+          npm publish "create-spark-ssr-rust-app-$VERSION.tgz" --access public --tag beta --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Create the generator GitHub prerelease
+        run: node scripts/github-release.mjs generator create-v
         env:
           GH_TOKEN: ${{ github.token }}

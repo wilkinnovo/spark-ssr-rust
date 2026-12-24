@@ -1,0 +1,6 @@
+[
+  {"user_id":1,"slug":"hello-spark","title":"Hello, Spark","excerpt":"A server-side blog powered by native Rust.","body":"Each page declares its data in a <spark-ssr> block. Spark infers the backend and renders real HTML. No app-written JavaScript required.","published":1,"created_at":"2026-06-21"},
+  {"user_id":1,"slug":"html-that-reacts","title":"HTML that reacts","excerpt":"Templates, loops, and conditions in plain HTML.","body":"Native forms work even when JavaScript is disabled. An optional framework-owned browser enhancement keeps your private todos updated across tabs.","published":1,"created_at":"2026-06-27"},
+  {"user_id":1,"slug":"zero-config-ssr","title":"Zero-config SSR","excerpt":"Filesystem routing, layouts, sessions and live updates.","body":"Your database and routes are inferred from the templates. The engine compiles and runs as a native executable, without Bun or Node at runtime.","published":1,"created_at":"2026-07-02"},
+  {"user_id":1,"slug":"drafts-are-private","title":"Drafts are private","excerpt":"A private preview for the signed-in author.","body":"The database query requires the post to be published or owned by the signed-in author. Anonymous requests for drafts return a 404.","published":0,"created_at":"2026-07-04"}
+]
