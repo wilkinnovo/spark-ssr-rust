@@ -687,9 +687,13 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-spark-ssr-rust = { package = "spark-ssr-html-rust", git = "https://github.com/wilkinnovo/spark-ssr-rust.git", rev = "ba7f969404f58dd63af96b4e4eeda1b38749f53b" }
 serde_json = "1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+[dependencies.spark-ssr-rust]
+package = "spark-ssr-html-rust"
+git = "https://github.com/wilkinnovo/spark-ssr-rust.git"
+rev = "ba7f969404f58dd63af96b4e4eeda1b38749f53b"
 ```
 
 In `src/native.rs`, register a named data source:
