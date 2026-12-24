@@ -40,7 +40,11 @@
       <a class="sub" href="#countdown-to-a-deadline">Countdown to a deadline</a>
       <a class="sub" href="#same-origin-images-for-canvas-exports">Same-origin images for canvas exports</a>
       <a href="#10-a-real-world-pattern-live-market-dashboards">10. A real-world pattern: live market dashboards</a>
-      <a href="#11-performance-and-production">11. Performance and production</a>
+      <a href="#11-use-rust-modules-when-needed">11. Use Rust modules when needed</a>
+      <a class="sub" href="#run-the-existing-native-example">Run the existing native example</a>
+      <a class="sub" href="#add-a-module-to-your-own-app">Add a module to your own app</a>
+      <a class="sub" href="#available-server-hooks">Available server hooks</a>
+      <a href="#12-performance-and-production">12. Performance and production</a>
       <a class="sub" href="#development-and-deployment">Development and deployment</a>
       <a class="sub" href="#verified-spot-order-flow-for-native-assets">Verified spot order flow for native assets</a>
       <a class="sub" href="#connection-recovery">Connection recovery</a>
@@ -548,11 +552,101 @@ changes to the key, chain or length. Without one, verification establishes
 internal consistency rather than independently proving publication time.
 Use trusted HTTPS or retain the standalone verifier and checkpoint
 outside the site.</p>
-<p>If you need a specialized native implementation, register it with
-<code>NativeRegistry</code> and bind it as <code>rust:name</code>. It is optional and compiled in
-advance, never evaluated from user input. If you want to import arbitrary
-Node/Bun packages for normal backend programming, use <strong>classic Spark SSR</strong>.</p>
-<h2 id="11-performance-and-production">11. Performance and production</h2>
+<h2 id="11-use-rust-modules-when-needed">11. Use Rust modules when needed</h2>
+<p>Most apps only need HTML and SQL. Add compiled Rust when you need custom
+server logic, a Rust library, or a specialized data source. Rust modules
+are optional. The npm binary does not dynamically load Rust source files.</p>
+<h3 id="run-the-existing-native-example">Run the existing native example</h3>
+<p>Clone the source repository. Install the Rust toolchain and the build
+dependencies listed in the <a href="https://github.com/wilkinnovo/spark-ssr-rust#develop-from-source">source README</a>, then run:</p>
+<pre><code class="language-sh">git clone https://github.com/wilkinnovo/spark-ssr-rust.git
+cd spark-ssr-rust
+PORT=4100 cargo run --locked --release --example native_extension -- examples/native
+</code></pre>
+<p>Open http://127.0.0.1:4100. The example renders a value from Rust, runs a
+compiled form action, records a native job, and includes middleware. See
+<a href="https://github.com/wilkinnovo/spark-ssr-rust/blob/main/examples/native_extension.rs">examples/native_extension.rs</a>.</p>
+<h3 id="add-a-module-to-your-own-app">Add a module to your own app</h3>
+<p>Create a bare app, or use your existing Spark project. Add a Cargo manifest
+and a small Rust launcher next to your HTML files:</p>
+<pre><code class="language-text">my-app/
+  Cargo.toml
+  src/
+    main.rs
+    native.rs
+  pages/
+    index.html
+  spark.json
+</code></pre>
+<p>The engine is published on npm as a native executable. To compile your
+own launcher, use the Rust crate from the GitHub source. Pin the source
+revision so changes on main do not change the engine in your app.</p>
+<pre><code class="language-toml">[package]
+name = &quot;my-app&quot;
+version = &quot;0.1.0&quot;
+edition = &quot;2024&quot;
+
+[dependencies]
+spark-ssr-rust = { package = &quot;spark-ssr-html-rust&quot;, git = &quot;https://github.com/wilkinnovo/spark-ssr-rust.git&quot;, rev = &quot;ba7f969404f58dd63af96b4e4eeda1b38749f53b&quot; }
+serde_json = &quot;1&quot;
+tokio = { version = &quot;1&quot;, features = [&quot;macros&quot;, &quot;rt-multi-thread&quot;] }
+</code></pre>
+<p>In <code>src/native.rs</code>, register a named data source:</p>
+<pre><code class="language-rust">use serde_json::json;
+use spark_ssr_rust::{NativeRegistry, Result};
+
+pub fn register(registry: &amp;mut NativeRegistry) -&gt; Result&lt;()&gt; {
+    registry.add_source(&quot;greeting&quot;, |_| {
+        Ok(json!({ &quot;message&quot;: &quot;Hello from Rust!&quot; }))
+    })
+}
+</code></pre>
+<p>In <code>src/main.rs</code>, start Spark with your registry:</p>
+<pre><code class="language-rust">mod native;
+
+use spark_ssr_rust::{serve, NativeRegistry, Result};
+
+#[tokio::main]
+async fn main() -&gt; Result&lt;()&gt; {
+    let mut registry = NativeRegistry::default();
+    native::register(&amp;mut registry)?;
+    serve(std::env::current_dir()?, registry).await
+}
+</code></pre>
+<p>Replace <code>pages/index.html</code> with an HTML page bound to the registered name:</p>
+<pre><code class="language-html">&lt;h1&gt;{greeting.message}&lt;/h1&gt;
+
+&lt;spark-ssr&gt;
+  greeting = rust:greeting
+&lt;/spark-ssr&gt;
+</code></pre>
+<p>Run your custom server from the app directory:</p>
+<pre><code class="language-sh">PORT=4100 cargo run --release
+</code></pre>
+<p>Commit the generated Cargo.lock to keep dependency versions consistent.
+Use <code>cargo build --release --locked</code> for subsequent deployment builds.
+The normal npm CLI cannot load this custom registry; deploy your compiled
+launcher and the app's HTML, SQL and public files instead.</p>
+<h3 id="available-server-hooks">Available server hooks</h3>
+<table>
+<thead>
+<tr><th>Hook</th><th>Registration</th><th>HTML or configuration</th></tr>
+</thead>
+<tbody>
+<tr><td>Data source</td><td><code>add_source</code></td><td><code>data = rust:name</code></td></tr>
+<tr><td>Database source</td><td><code>add_db_source</code></td><td><code>data = rust:name</code></td></tr>
+<tr><td>Transactional action</td><td><code>add_db_action</code></td><td><code>POST /api/save -&gt; rust:name</code></td></tr>
+<tr><td>Transactional job</td><td><code>add_db_job</code></td><td><code>&lt;spark-ssr job=&quot;name&quot; every=&quot;1m&quot; /&gt;</code></td></tr>
+<tr><td>Middleware</td><td><code>add_middleware</code></td><td><code>&quot;middleware&quot;: &quot;rust:name&quot;</code> in spark.json</td></tr>
+</tbody>
+</table>
+<p>Use the database-aware hooks for portability between SQLite and PostgreSQL.
+Bind values as parameters; do not concatenate request input into SQL.
+Keep private routes guarded. Only trusted code registered at startup can run.</p>
+<p>See the <a href="reference.html#data-auth-and-api">engine reference</a> for the backend
+contracts. If you need arbitrary Node or Bun packages, use the classic
+Spark SSR engine instead.</p>
+<h2 id="12-performance-and-production">12. Performance and production</h2>
 <p>Start small: use indexed, parameterized SQL, return only the rows and columns
 a page needs, make focused components, keep layouts mounted, and subscribe
 only to relevant live changes.</p>

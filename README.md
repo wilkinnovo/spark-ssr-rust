@@ -73,7 +73,7 @@ specific workload; it is not a universal performance guarantee.
 
 The client-side Spark HTML `await` promise lifecycle (pending, then, catch)
 and arbitrary app-authored JavaScript are not provided by this native server.
-Use SQL or optional compiled Rust modules for server logic instead. Existing
+Use SQL or [optional compiled Rust modules](https://wilkinnovo.github.io/spark-ssr-rust/guide.html#11-use-rust-modules-when-needed) for server logic instead. Existing
 JS-dependent Spark apps need adaptation. The beta is not yet a certified
 production replacement; validate your own workloads and security configuration.
 
