@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Performance benchmarks | Spark SSR Rust</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="header">
+      <a class="brand" href="./">Spark SSR <span>Rust</span></a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="guide.html">Guide</a>
+        <a href="reference.html">Reference</a>
+        <a href="benchmarks.html" aria-current="page">Benchmarks</a>
+        <a href="https://github.com/wilkinnovo/spark-ssr-rust">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+  <main class="document">
+    <aside aria-label="On this page">
+      <strong>On this page</strong>
+      <a href="#results">Results</a>
+      <a class="sub" href="#memory">Memory</a>
+      <a class="sub" href="#sse-fan-out">SSE fan-out</a>
+      <a href="#what-changed-in-the-native-engine">What changed in the native engine</a>
+      <a href="#reproduce">Reproduce</a>
+    </aside>
+    <article>
+<h1>Spark SSR HTML Mode performance benchmark</h1>
+<p><strong>December 22, 2026</strong> · Native Spark SSR <code>1.8.0-rust.24</code> vs released
+Spark SSR <code>1.8.0</code> on Bun <code>1.4.5</code>.</p>
+<h2 id="results">Results</h2>
+<p>Median across three alternating rounds. Each uncached HTML response renders
+50 rows from an equivalent 500-row SQLite market fixture. The read API returns
+the same 50 records. All rates count complete successful HTTP responses;
+latency is end-to-end loopback time including response bodies.</p>
+<table>
+<thead>
+<tr><th>Workload</th><th align="right">Concurrent HTTP requests</th><th align="right">Rust req/s</th><th align="right">Bun req/s</th><th align="right">Rust vs Bun</th><th align="right">Rust p99</th><th align="right">Bun p99</th></tr>
+</thead>
+<tbody>
+<tr><td>Uncached HTML</td><td align="right">1</td><td align="right">1,438</td><td align="right">851</td><td align="right">1.69×</td><td align="right">1.41 ms</td><td align="right">2.79 ms</td></tr>
+<tr><td>Uncached HTML</td><td align="right">16</td><td align="right">2,285</td><td align="right">1,186</td><td align="right">1.93×</td><td align="right">13.26 ms</td><td align="right">28.71 ms</td></tr>
+<tr><td>Uncached HTML</td><td align="right">64</td><td align="right">2,261</td><td align="right">1,248</td><td align="right">1.81×</td><td align="right">56.46 ms</td><td align="right">94.22 ms</td></tr>
+<tr><td>Uncached JSON API</td><td align="right">64</td><td align="right">2,845</td><td align="right">3,341</td><td align="right">0.85×</td><td align="right">46.77 ms</td><td align="right">36.72 ms</td></tr>
+<tr><td>Warm cached HTML</td><td align="right">64</td><td align="right">8,370</td><td align="right">8,109</td><td align="right">1.03×</td><td align="right">14.81 ms</td><td align="right">15.48 ms</td></tr>
+</tbody>
+</table>
+<p><strong>206,574</strong> measured HTTP requests, <strong>zero errors</strong> (excludes warm-ups and
+the separate SSE checks). Native uncached SSR is ahead in this workload,
+cached rendering is effectively tied, and Bun still leads the plain JSON
+API by about 15% relative to Bun's rate. Do not extrapolate these results
+to all applications.</p>
+<h3 id="memory">Memory</h3>
+<p>Median peak process RSS (MiB) sampled during the runs:</p>
+<table>
+<thead>
+<tr><th>Workload</th><th align="right">Rust</th><th align="right">Bun</th></tr>
+</thead>
+<tbody>
+<tr><td>Uncached HTML, 1 connection</td><td align="right">17.8</td><td align="right">84.4</td></tr>
+<tr><td>Uncached HTML, 16 connections</td><td align="right">21.1</td><td align="right">86.5</td></tr>
+<tr><td>Uncached HTML, 64 connections</td><td align="right">26.3</td><td align="right">88.9</td></tr>
+<tr><td>JSON API, 64 connections</td><td align="right">26.5</td><td align="right">85.2</td></tr>
+<tr><td>Cached HTML, 64 connections</td><td align="right">22.7</td><td align="right">86.0</td></tr>
+</tbody>
+</table>
+<p>At 64 uncached HTML connections the native process used about 70% less peak RSS.
+RSS counts shared memory in each process; initial proportional set size (PSS)
+was about 14 MiB native vs 36 MiB Bun, still about 60% lower for native.
+The native binary is 16,781,944 bytes (about 16 MiB). Bun's runtime/dependency
+installation is not an equivalent single executable artifact, so no
+unfair binary-size ratio is claimed.</p>
+<h3 id="sse-fan-out">SSE fan-out</h3>
+<p>A separate round opened 100 and then 500 SSE connections, committed five
+writes with each connection count, and measured the notifications from
+write submission to receipt. A concurrent HTML load then ran with the
+SSE sockets still connected.</p>
+<table>
+<thead>
+<tr><th>Engine</th><th align="right">Subscribers</th><th align="right">Notifications received</th><th align="right">p99 delivery</th><th align="right">Process RSS with subscribers</th><th align="right">Uncached HTML req/s (16 HTTP concurrent)</th></tr>
+</thead>
+<tbody>
+<tr><td>Rust</td><td align="right">100</td><td align="right">500/500</td><td align="right">4.04 ms</td><td align="right">27.5 MiB</td><td align="right">2,317</td></tr>
+<tr><td>Bun</td><td align="right">100</td><td align="right">500/500</td><td align="right">3.18 ms</td><td align="right">76.7 MiB</td><td align="right">1,294</td></tr>
+<tr><td>Rust</td><td align="right">500</td><td align="right">2,500/2,500</td><td align="right">9.73 ms</td><td align="right">37.9 MiB</td><td align="right">2,285</td></tr>
+<tr><td>Bun</td><td align="right">500</td><td align="right">2,500/2,500</td><td align="right">7.96 ms</td><td align="right">79.5 MiB</td><td align="right">1,165</td></tr>
+</tbody>
+</table>
+<p>Both delivered every test event. Native serves almost twice as many HTML
+requests under 500 open SSE connections while using less than half the
+process RSS; Bun's direct event fan-out is slightly quicker in this
+short run. SSE delivery measures change notifications, not browser DOM
+patching or a durable multi-node replay log.</p>
+<h2 id="what-changed-in-the-native-engine">What changed in the native engine</h2>
+<ul>
+<li>Unreferenced inline GET SQL bindings no longer run for ordinary rendered
+HTML. The compiled template tracks binding references. JSON endpoints,
+JSON mirror views, guarded reads and dynamic-route record checks retain
+their original behavior.</li>
+<li>Public SQLite reads reuse prepared statements instead of compiling them
+every request. No new automatic result cache was introduced.</li>
+<li>The public SQL JSON API serializes rows directly, avoiding a temporary
+JSON object tree while retaining typed JSON, duplicate-column semantics,
+row limits and scalar validation.</li>
+<li>A cached HTML hit avoids copying the entire cached data tree when it is
+safe to use the existing markup. HTML and JSON cache snapshots are
+separate. Authenticated requests retain their authorization checks.</li>
+<li>The old native .23 binary measured 1,097 req/s at 64 uncached HTML
+connections on the same fixture, making .24 about 2.06× faster on that
+workload. The initial classic comparison was <strong>invalid as an uncached
+comparison</strong>: its released configuration loader drops the response-cache
+setting from spark.json. The final runner passes it explicitly through
+the production serve options and verifies cache behavior with a random
+SQL response probe. The old diagnostic JSON is labeled accordingly and
+must not be quoted as uncached classic performance.</li>
+</ul>
+<h2 id="reproduce">Reproduce</h2>
+<p>The runner is <a href="https://github.com/wilkinnovo/spark-ssr-rust/blob/main/benchmarks/compare.mjs">compare.mjs</a>; final raw results are
+<a href="https://github.com/wilkinnovo/spark-ssr-rust/blob/main/benchmarks/results.json">results.json</a>. It creates disposable SQLite databases and
+never opens or load-tests the live application database or server.</p>
+<ul>
+<li>Hardware: ThinkPad Intel Core i7-8750H (6 physical / 12 logical cores),
+15,427 MiB total RAM, Linux x64.</li>
+<li>CPU affinity: each server receives logical CPUs 2,3,8,9 (two physical
+cores and their siblings); the HTTP load driver receives 4,5,10,11.
+Both are tested serially, not simultaneously. Other machine activity,
+including the actual live collectors, continues.</li>
+<li>Three alternating rounds, 500 ms warm-up before each 2,200 ms measured
+workload. Results are medians of per-round throughput and per-round
+latency percentiles; there are three raw observations per workload.</li>
+<li>HTTP/1.1 keep-alive, loopback, identical data and SQL parameter semantics,
+matching API records and rendered row counts. HTML size: 5,013 bytes
+native vs 4,840 bytes classic; API size: 4,515 bytes for both.</li>
+<li>Uncached classic uses explicit <code>serve({config:{responseCache:false}})</code>.
+Native has no result-cache declaration. Warm cache uses classic response
+cache and native <code>cache=&quot;60&quot;</code>. The random-response probe proves each
+engine's cache policy before measurement.</li>
+</ul>
+<p>From the native source checkout (adjust CPU numbers for your machine):</p>
+<pre><code class="language-sh">SPARK_NATIVE_BINARY=&quot;$PWD/target/release/spark-ssr-html-rust&quot; \
+SPARK_BUN_PACKAGE=&quot;/path/to/node_modules/spark-ssr&quot; \
+SPARK_BENCH_SERVER_CPUS=&quot;2,3,8,9&quot; \
+SPARK_BENCH_MS=2200 SPARK_BENCH_ROUNDS=3 \
+taskset -c 4,5,10,11 node benchmarks/compare.mjs
+</code></pre>
+<p>The benchmark uses one short representative synthetic dashboard fixture.
+It is not an internet-scale capacity claim, a long-duration soak, a
+PostgreSQL benchmark, a TLS benchmark, or an exact production load
+test. Different queries, assets, middleware, authentication, hardware and
+concurrent writes can change performance. For real projects, measure
+uncached and cached paths separately and choose indexes/freshness policies
+that fit the application.</p>
+
+      <p><a href="https://github.com/wilkinnovo/spark-ssr-rust/blob/main/benchmarks/README.md">View Markdown source ↗</a></p>
+    </article>
+  </main>
+  <footer>
+    <div class="shell footer"><span>Spark SSR Rust · MIT</span><a href="https://github.com/wilkinnovo/spark-ssr-rust">GitHub ↗</a></div>
+  </footer>
+</body>
+</html>

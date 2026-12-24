@@ -1,12 +1,16 @@
 # Spark SSR Rust
 
-**End-to-end HTML, powered by a native Rust server.**
+Spark SSR Rust is a native server for HTML and SQL applications. It is
+the experimental Full HTML Mode implementation of Spark SSR, separate
+from the Bun-based server.
 
-Spark SSR Rust is an experimental implementation of Spark SSR's Full HTML
-Mode. It is a separate package, not a replacement for Spark HTML or the
-Bun-based `spark-ssr`. Write HTML components and SQL for pages, forms,
-server data, jobs, and live updates. The browser runtime is owned by Spark;
-the application author does not have to write JavaScript.
+Pages, components, database queries, forms and jobs are declared in HTML
+and SQL. The server runs as a native Rust executable. Spark provides
+the optional browser code for live updates and navigation.
+
+[Documentation](https://wilkinnovo.github.io/spark-ssr-rust/) ·
+[Full HTML Mode guide](docs/HTML-MODE.md) ·
+[Benchmarks](benchmarks/README.md)
 
 ## Install the beta
 

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Native Rust server rendering for HTML and SQL applications.">
+  <title>Spark SSR Rust</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="header">
+      <a class="brand" href="./">Spark SSR <span>Rust</span></a>
+      <nav aria-label="Main navigation">
+        <a href="./" aria-current="page">Home</a>
+        <a href="guide.html">Guide</a>
+        <a href="reference.html">Reference</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <a href="https://github.com/wilkinnovo/spark-ssr-rust">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Spark SSR Rust · Beta</p>
+        <h1>Build with HTML.<br>Run on Rust.</h1>
+        <p class="lede">Write HTML and SQL. The server renders pages, handles forms, runs database jobs and sends live updates. No application JavaScript is required.</p>
+        <div class="buttons">
+          <a class="button primary" href="guide.html">Read the guide</a>
+          <a class="button" href="https://github.com/wilkinnovo/spark-ssr-rust">Source on GitHub</a>
+        </div>
+        <div class="stats">
+          <span class="pill green">Linux x64 beta</span>
+          <span class="pill">MIT</span>
+          <span class="pill">Native executable</span>
+        </div>
+      </div>
+      <div class="card code-card">
+        <div class="code-label">pages/index.html</div>
+        <pre><code>&lt;h1&gt;Books&lt;/h1&gt;
+
+&lt;template each="book in books"&gt;
+  &lt;p&gt;{book.title}&lt;/p&gt;
+&lt;/template&gt;
+
+&lt;spark-ssr&gt;
+  books = SELECT title FROM books ORDER BY title
+&lt;/spark-ssr&gt;</code></pre>
+      </div>
+    </section>
+
+    <section aria-label="Features" class="cards">
+      <div class="card"><h3>HTML components</h3><p>Routes, layouts, imports, slots, loops and conditional templates.</p></div>
+      <div class="card"><h3>SQL backend</h3><p>SQLite or PostgreSQL, prepared queries, forms, APIs and scheduled jobs.</p></div>
+      <div class="card"><h3>Live pages</h3><p>Server-sent events and persistent navigation through Spark's browser runtime.</p></div>
+    </section>
+
+    <section id="install">
+      <p class="eyebrow">Get started</p>
+      <h2>Run your first page</h2>
+      <pre><code>mkdir my-app
+cd my-app
+npm init -y
+npm install spark-ssr-rust@beta
+mkdir pages
+printf '&lt;h1&gt;Hello, Spark!&lt;/h1&gt;\n' &gt; pages/index.html
+npx spark-ssr-rust dev</code></pre>
+      <p>The initial beta targets Linux x64 with glibc and OpenSSL 3. The CLI prints the local address. Once installed, the server does not need Node or Bun.</p>
+      <p>Use the <a href="guide.html">guide</a> for the database example, or read the <a href="reference.html">engine reference</a> for configuration and syntax.</p>
+    </section>
+
+    <section id="compatibility">
+      <h2>Part of Spark</h2>
+      <p>Spark SSR Rust follows the HTML-first conventions of <a href="https://spark-html.dev">Spark HTML</a>. It is a separate native server, not a replacement for the Bun-based Spark SSR engine.</p>
+      <p class="note">The Rust server supports its own server-data <code>await</code> primitive. It does not implement the client-side promise lifecycle or execute arbitrary application JavaScript.</p>
+      <p>Read the <a href="benchmarks.html">benchmark report</a> for measured results and the limits of the comparison.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footer"><span>Spark SSR Rust · MIT</span><a href="https://github.com/wilkinnovo/spark-ssr-rust">GitHub ↗</a></div>
+  </footer>
+</body>
+</html>

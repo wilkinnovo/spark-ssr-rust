@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Full HTML Mode guide | Spark SSR Rust</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="header">
+      <a class="brand" href="./">Spark SSR <span>Rust</span></a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="guide.html" aria-current="page">Guide</a>
+        <a href="reference.html">Reference</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <a href="https://github.com/wilkinnovo/spark-ssr-rust">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+  <main class="document">
+    <aside aria-label="On this page">
+      <strong>On this page</strong>
+      <a href="#1-start-a-new-project">1. Start a new project</a>
+      <a class="sub" href="#project-structure">Project structure</a>
+      <a href="#2-write-your-first-page">2. Write your first page</a>
+      <a class="sub" href="#components">Components</a>
+      <a href="#3-pages-routes-and-persistent-navigation">3. Pages, routes, and persistent navigation</a>
+      <a href="#4-database-and-queries">4. Database and queries</a>
+      <a href="#5-forms-writes-and-validation">5. Forms, writes, and validation</a>
+      <a href="#6-json-apis">6. JSON APIs</a>
+      <a href="#7-real-time-pages">7. Real-time pages</a>
+      <a href="#8-background-jobs">8. Background jobs</a>
+      <a class="sub" href="#after-a-form-submission">After a form submission</a>
+      <a class="sub" href="#scheduled">Scheduled</a>
+      <a class="sub" href="#reduce-public-html-response-size">Reduce public HTML response size</a>
+      <a class="sub" href="#fetch-json-into-sqlite">Fetch JSON into SQLite</a>
+      <a href="#9-sign-in-uploads-and-advanced-browser-features">9. Sign-in, uploads, and advanced browser features</a>
+      <a class="sub" href="#countdown-to-a-deadline">Countdown to a deadline</a>
+      <a class="sub" href="#same-origin-images-for-canvas-exports">Same-origin images for canvas exports</a>
+      <a href="#10-a-real-world-pattern-live-market-dashboards">10. A real-world pattern: live market dashboards</a>
+      <a href="#11-performance-and-production">11. Performance and production</a>
+      <a class="sub" href="#development-and-deployment">Development and deployment</a>
+      <a class="sub" href="#verified-spot-order-flow-for-native-assets">Verified spot order flow for native assets</a>
+      <a class="sub" href="#connection-recovery">Connection recovery</a>
+    </aside>
+    <article>
+<h1>Spark SSR HTML Mode</h1>
+<p><strong>End-to-end HTML.</strong> Build full-stack applications with ordinary HTML, Spark
+components, SQL, and a native server. Your application does not need a
+JavaScript server, an application-written browser script, or a Rust module.</p>
+<p>Spark's built-in browser runtime is optional. Server-rendered pages,
+links, and forms work without JavaScript. Live updates, persistent
+navigation, interactive themes, and browser APIs use the framework's
+small runtime when enabled. “No application JavaScript” does not mean
+those browser features work with JavaScript disabled.</p>
+<p>This guide describes <strong>spark-ssr-rust 0.1.0-beta.1</strong>, the separate
+native Full HTML Mode beta. The initial binary target is Linux x64
+with glibc. It does not replace the Bun-based Spark SSR package.</p>
+<h2 id="1-start-a-new-project">1. Start a new project</h2>
+<p>Install the separate native runtime and copy the included teaching app.</p>
+<pre><code class="language-sh">mkdir my-app
+cd my-app
+npm init -y
+npm install spark-ssr-rust@beta
+cp -R node_modules/spark-ssr-rust/examples/html-mode-guide/. .
+PORT=4100 npx spark-ssr-rust dev
+</code></pre>
+<p>Open http://127.0.0.1:4100. The bookshelf example uses a database,
+CRUD forms, and live updates. It is a local teaching app with public
+writes, not a ready-made production auth configuration.</p>
+<h3 id="project-structure">Project structure</h3>
+<pre><code class="language-text">my-app/
+  pages/             # Pages, routes, layouts
+  components/        # Reusable HTML
+  public/            # Styles, images and other static assets
+  seed/              # Initial data (optional)
+  schema.sql         # Explicit tables and indexes (optional)
+  schema/            # Additional idempotent SQL schema files (optional)
+  queries/           # Named SQL reads, writes and request selectors
+  jobs/              # Scheduled or triggered SQL jobs
+  spark.json         # Runtime configuration
+  package.json       # Core dependency and developer commands
+  dev.db             # SQLite database created at runtime
+  .spark/            # Private runtime state; do not commit
+</code></pre>
+<p>Files are not generated when a declaration is added. Developers create the
+SQL files they need, give them meaningful names, and connect them to HTML
+with a declaration. Spark reads and validates them automatically. A small
+query can instead stay directly in the page.</p>
+<h2 id="2-write-your-first-page">2. Write your first page</h2>
+<p>Try the complete example in <a href="https://github.com/wilkinnovo/spark-ssr-rust/tree/main/examples/html-mode-guide">examples/html-mode-guide</a>.
+From the core checkout:</p>
+<pre><code class="language-sh">PORT=4100 ./target/release/spark-ssr-html-rust start examples/html-mode-guide
+</code></pre>
+<p>The bookshelf example has a read API, native HTML forms, database validation,
+a small component, a detail route, a transaction-bound job, and live updates.</p>
+<p>A minimal page can be as simple as:</p>
+<pre><code class="language-html">&lt;h1&gt;My bookshelf&lt;/h1&gt;
+
+&lt;template each=&quot;book in books&quot;&gt;
+  &lt;p&gt;{book.title} by {book.author}&lt;/p&gt;
+&lt;/template&gt;
+
+&lt;template if=&quot;books.length === 0&quot;&gt;
+  &lt;p&gt;Your shelf is empty.&lt;/p&gt;
+&lt;/template&gt;
+
+&lt;spark-ssr&gt;
+  books = SELECT id, title, author FROM books ORDER BY id
+&lt;/spark-ssr&gt;
+</code></pre>
+<p>The <code>&lt;spark-ssr&gt;</code> declaration belongs at the bottom of the HTML. <code>books</code> is the
+name you choose for the result; <code>book</code> is a local name for one element.
+SQL results are lists by default. Ending a query with <code>LIMIT 1</code> produces one
+object (or null), rather than a list.</p>
+<p>HTML expressions are pure: scalar comparisons, paths, arithmetic, boolean
+operators, ternaries, and fallback expressions. They do not execute arbitrary
+JavaScript, call functions, or mutate data.</p>
+<h3 id="components">Components</h3>
+<p>Make small, named components instead of large layouts.</p>
+<pre><code class="language-html">&lt;!-- components/book-row.html --&gt;
+&lt;article&gt;
+  &lt;h3&gt;{book.title}&lt;/h3&gt;
+  &lt;p&gt;{book.author}&lt;/p&gt;
+  &lt;template if=&quot;book.finished&quot;&gt;Finished&lt;/template&gt;
+  &lt;template else&gt;To read&lt;/template&gt;
+&lt;/article&gt;
+</code></pre>
+<pre><code class="language-html">&lt;template each=&quot;book in books&quot; key=&quot;book.id&quot;&gt;
+  &lt;div import=&quot;/components/book-row&quot; book=&quot;{book}&quot;&gt;&lt;/div&gt;
+&lt;/template&gt;
+</code></pre>
+<p>Props are explicit. Template fields are escaped by default. Dynamic URL
+attributes are safety-checked; don't accept untrusted raw HTML.</p>
+<h2 id="3-pages-routes-and-persistent-navigation">3. Pages, routes, and persistent navigation</h2>
+<p>File names determine routes:</p>
+<table>
+<thead>
+<tr><th>File</th><th>Route</th></tr>
+</thead>
+<tbody>
+<tr><td><code>pages/index.html</code></td><td><code>/</code></td></tr>
+<tr><td><code>pages/about.html</code></td><td><code>/about</code></td></tr>
+<tr><td><code>pages/books/[id].html</code></td><td><code>/books/123</code></td></tr>
+<tr><td><code>pages/admin/index.html</code></td><td><code>/admin</code></td></tr>
+</tbody>
+</table>
+<p>Put shared markup in <code>pages/_layout.html</code>. The default slot is where the page
+appears. Use ordinary anchors, not JavaScript click handlers.</p>
+<pre><code class="language-html">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+  &lt;head&gt;
+    &lt;meta charset=&quot;utf-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+    &lt;title&gt;My app&lt;/title&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;/style.css&quot;&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;nav&gt;&lt;a href=&quot;/&quot;&gt;Home&lt;/a&gt;&lt;a href=&quot;/about&quot;&gt;About&lt;/a&gt;&lt;/nav&gt;
+    &lt;slot navigate&gt;&lt;/slot&gt;
+  &lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p><code>navigate</code> opts the shared layout into fast navigation. Spark swaps the
+page content while keeping that layout mounted, including live ticker
+connections and shared UI state. Repeated clicks on the current link
+do not reload or send another request. Adding or clearing a same-page
+anchor stays local, and local sign-in redirects retain the layout when
+the destination uses the same layout. No application script is needed.
+Direct visits, reloads, Back/Forward, and normal HTML navigation remain
+available. Use <code>&lt;slot&gt;&lt;/slot&gt;</code> if you prefer full document navigation.
+To update persistent menu highlights, declare the active state on a link:</p>
+<pre><code class="language-html">&lt;a
+  data-spark-nav-active
+  :aria-current=&quot;path === '/about' ? 'page' : 'false'&quot;
+  href=&quot;/about&quot;
+&gt;About&lt;/a&gt;
+</code></pre>
+<p>Style <code>[aria-current=&quot;page&quot;]</code> in CSS. This declaration is only for the
+highlight; slot navigation already prevents repeated current-link loads.</p>
+<p>A detail page binds a route parameter directly:</p>
+<pre><code class="language-html">&lt;h1&gt;{book.title}&lt;/h1&gt;
+&lt;p&gt;{book.author}&lt;/p&gt;
+
+&lt;spark-ssr&gt;
+  book = SELECT id, title, author FROM books WHERE id = :params.id LIMIT 1
+&lt;/spark-ssr&gt;
+</code></pre>
+<p>A missing record for a route-bound single-row query returns a 404.</p>
+<h2 id="4-database-and-queries">4. Database and queries</h2>
+<p>SQLite is the default starter database. The runtime also supports native
+PostgreSQL by selecting <code>&quot;db&quot;: &quot;ENV.DATABASE_URL&quot;</code> and supplying a verified
+PostgreSQL connection URL. Remote Postgres requires certificate-verified TLS.
+Check SQLite-only features before moving a project between providers.</p>
+<p>Explicit table definitions belong in <code>schema.sql</code> or the <code>schema/</code> directory.
+The latter runs in lexical order after the root schema. Write idempotent,
+additive SQL; it runs on startup. Use database constraints for validation:</p>
+<pre><code class="language-sql">CREATE TABLE IF NOT EXISTS books (
+    id INTEGER PRIMARY KEY,
+    title TEXT NOT NULL CHECK(length(trim(title)) BETWEEN 1 AND 120),
+    author TEXT NOT NULL,
+    finished INTEGER NOT NULL DEFAULT 0 CHECK(finished IN (0, 1))
+);
+</code></pre>
+<p>For simple tables, Spark can infer schema and generate CRUD routes from
+<code>&lt;spark-ssr table=&quot;books&quot; /&gt;</code> and declared forms/seed fields. Explicit SQL
+is preferable when a domain requires stronger constraints or indexes.</p>
+<p>Separate larger queries into readable files:</p>
+<pre><code class="language-sql">SELECT id, title, author, finished
+FROM books
+WHERE instr(lower(title || ' ' || author), lower(coalesce(:query.q, ''))) &gt; 0
+ORDER BY id DESC
+LIMIT 100;
+</code></pre>
+<pre><code class="language-html">&lt;form action=&quot;/&quot; method=&quot;get&quot;&gt;
+  &lt;input type=&quot;search&quot; name=&quot;q&quot; value=&quot;{q}&quot; maxlength=&quot;120&quot;&gt;
+  &lt;button&gt;Find books&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;spark-ssr&gt;
+  books = ./queries/books.sql
+&lt;/spark-ssr&gt;
+</code></pre>
+<p>Request parameters are bound values, never SQL string interpolation:</p>
+<table>
+<thead>
+<tr><th>Binding</th><th>Source</th></tr>
+</thead>
+<tbody>
+<tr><td><code>:query.q</code></td><td>URL query parameter</td></tr>
+<tr><td><code>:params.id</code></td><td>Route parameter such as <code>/books/5</code></td></tr>
+<tr><td><code>:body.title</code></td><td>Submitted form or JSON field</td></tr>
+<tr><td><code>:session.id</code></td><td>Verified signed-in user identity</td></tr>
+<tr><td><code>:header.name</code></td><td>Explicitly configured request header</td></tr>
+<tr><td><code>:file.cover</code></td><td>Authorized uploaded-file URL</td></tr>
+</tbody>
+</table>
+<p>Classic-compatible shorthand such as <code>:id</code> resolves the route parameter
+first, then the query parameter. Explicit scopes are clearer for new code.
+Never treat a submitted user ID as authenticated identity.</p>
+<p>The read API expects scalar values; to embed structured JSON use the
+<code>&quot;field:json&quot;</code> column alias. Keep result sets bounded and index their
+filters and sort fields. Use SQL for aggregations, not HTML loops over
+unbounded datasets.</p>
+<h2 id="5-forms-writes-and-validation">5. Forms, writes, and validation</h2>
+<p>Native forms work with or without the browser runtime.</p>
+<pre><code class="language-html">&lt;form method=&quot;post&quot; action=&quot;/api/books/add&quot;&gt;
+  &lt;label&gt;Title &lt;input name=&quot;title&quot; required maxlength=&quot;120&quot;&gt;&lt;/label&gt;
+  &lt;label&gt;Author &lt;input name=&quot;author&quot; required maxlength=&quot;120&quot;&gt;&lt;/label&gt;
+  &lt;input type=&quot;hidden&quot; name=&quot;_redirect&quot; value=&quot;/&quot;&gt;
+  &lt;input type=&quot;hidden&quot; name=&quot;_flash&quot; value=&quot;Book added.&quot;&gt;
+  &lt;button&gt;Add book&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;spark-flash /&gt;
+
+&lt;spark-ssr&gt;
+  POST /api/books/add -&gt; ./queries/add-book.sql
+&lt;/spark-ssr&gt;
+</code></pre>
+<pre><code class="language-sql">INSERT INTO books (title, author)
+VALUES (trim(:body.title), trim(:body.author));
+</code></pre>
+<p>Use the HTML constraints for usability and SQL constraints/guards for server
+enforcement. Spark validates form fields, binds values safely, enforces
+same-origin writes, and commits the write transaction before emitting a
+live change.</p>
+<p>For inferred CRUD tables, the engine provides
+<code>GET /api/books</code>, <code>POST /api/books</code>, and single-record endpoints.
+HTML forms can use a hidden <code>_method</code> value of <code>PATCH</code> or <code>DELETE</code> when
+using those generated routes. Keep anonymous public writes disabled or
+carefully constrained in real applications.</p>
+<h2 id="6-json-apis">6. JSON APIs</h2>
+<p>Expose the same query to both HTML and API clients:</p>
+<pre><code class="language-html">&lt;template each=&quot;book in books&quot;&gt;&lt;p&gt;{book.title}&lt;/p&gt;&lt;/template&gt;
+&lt;spark-ssr&gt;
+  GET /api/shelf -&gt; books = ./queries/books.sql
+&lt;/spark-ssr&gt;
+</code></pre>
+<p>The page renders <code>books</code>; <code>/api/shelf?q=hobbit</code> returns the rows as JSON.
+If the declared GET binding is not referenced by the compiled HTML,
+the runtime skips that unnecessary SQL read on ordinary page rendering.
+The endpoint itself and optional JSON data views remain available.
+A guarded or dynamic route retains its guard/record checks.</p>
+<p>You can also use endpoint files in <code>api/</code> for API-only routes:</p>
+<pre><code class="language-html">&lt;!-- api/featured.html --&gt;
+&lt;spark-ssr&gt;
+  GET → SELECT id, title FROM books ORDER BY id DESC LIMIT 1
+&lt;/spark-ssr&gt;
+</code></pre>
+<p>Set <code>&quot;openapi&quot;: true</code> for <code>/__spark/openapi.json</code> and the optional typed
+client at <code>/__spark/client.ts</code>. CORS is disabled by default; opt in only to
+exact trusted origins. Rate limiting can be configured by route, method,
+table, or role.</p>
+<h2 id="7-real-time-pages">7. Real-time pages</h2>
+<p>For a table-backed page, <code>&lt;spark-ssr table=&quot;books&quot; live /&gt;</code> opts into live
+updates. For explicit SQL bindings, set <code>&quot;livePanels&quot;: true</code> in
+<code>spark.json</code> and mark a stable region:</p>
+<pre><code class="language-html">&lt;ul id=&quot;bookshelf&quot; data-spark-live
+    data-spark-on=&quot;/api/books/add /api/books/toggle&quot;&gt;
+  &lt;template each=&quot;book in books&quot; key=&quot;book.id&quot;&gt;
+    &lt;li data-spark-key=&quot;{book.id}&quot;&gt;
+      &lt;strong data-spark-cell&gt;{book.title}&lt;/strong&gt;
+      &lt;span data-spark-cell&gt;{book.finished ? 'Finished' : 'To read'}&lt;/span&gt;
+    &lt;/li&gt;
+  &lt;/template&gt;
+&lt;/ul&gt;
+
+&lt;spark-ssr live /&gt;
+&lt;spark-ssr&gt;
+  books = ./queries/books.sql
+&lt;/spark-ssr&gt;
+</code></pre>
+<p>The engine emits SSE after a committed change. The browser's framework
+runtime shares a connection, fetches the updated page data, and applies
+small keyed deltas when possible. An unknown revision falls back to
+the full snapshot. Reconnects retrieve current state; this is not a durable
+event replay log. Preserve stable IDs and keys, and keep draft inputs outside
+the region unless you intend to replace them.</p>
+<p>Use <code>data-spark-on=&quot;job:refresh-prices&quot;</code> for a background job notification.
+Omit the filter when you need all relevant changes. No application polling
+loop or JavaScript is required. With JS disabled, the initial SSR and
+ordinary form navigation still work.</p>
+<h2 id="8-background-jobs">8. Background jobs</h2>
+<p>Use meaningful job names and keep SQL in <code>jobs/</code>.</p>
+<h3 id="after-a-form-submission">After a form submission</h3>
+<pre><code class="language-html">&lt;spark-ssr job=&quot;log-add&quot; on=&quot;POST /api/books/add&quot; /&gt;
+</code></pre>
+<pre><code class="language-sql">INSERT INTO shelf_events (event) VALUES ('Book added');
+</code></pre>
+<p>This job participates in the write transaction. A failure rolls back the
+whole action rather than recording a false success. A trigger like
+<code>on=&quot;insert:books&quot;</code> can follow generated CRUD inserts.</p>
+<h3 id="scheduled">Scheduled</h3>
+<pre><code class="language-html">&lt;spark-ssr job=&quot;refresh-summary&quot; every=&quot;1m&quot; /&gt;
+</code></pre>
+<p>The engine schedules the query in <code>jobs/refresh-summary.sql</code>. Use idempotent
+writes so a job can safely run again.</p>
+<h3 id="reduce-public-html-response-size">Reduce public HTML response size</h3>
+<p>For a public dashboard, enable gzip in <code>spark.json</code>:</p>
+<pre><code class="language-json">{
+  &quot;compressHtml&quot;: true
+}
+</code></pre>
+<p>Spark compresses successful, anonymous HTML GET responses when the browser
+accepts gzip. This also applies to slot navigation and live HTML snapshots.
+It leaves authenticated apps, credentialed requests, small HTML documents,
+images and SSE connections unchanged. The application still renders exactly
+the same HTML; no client code is needed.</p>
+<h3 id="fetch-json-into-sqlite">Fetch JSON into SQLite</h3>
+<p>A routine API integration needs no app script or Rust module. Allowlist the
+exact HTTPS origin (replace the example with your real public API):</p>
+<pre><code class="language-json">{
+  &quot;db&quot;: &quot;sqlite://./dev.db&quot;,
+  &quot;httpSources&quot;: [&quot;https://api.example.com&quot;],
+  &quot;livePanels&quot;: true
+}
+</code></pre>
+<pre><code class="language-html">&lt;spark-ssr job=&quot;refresh-products&quot; every=&quot;1m&quot;
+  fetch=&quot;https://api.example.com/products&quot; /&gt;
+</code></pre>
+<pre><code class="language-sql">INSERT INTO products (id, name, price)
+SELECT
+    json_extract(item.value, '$.id'),
+    json_extract(item.value, '$.name'),
+    json_extract(item.value, '$.price')
+FROM temp.spark_job_response, json_each(body, '$.products') AS item
+WHERE json_type(item.value, '$.id') = 'integer'
+  AND json_type(item.value, '$.name') = 'text'
+  AND json_type(item.value, '$.price') IN ('integer', 'real')
+ON CONFLICT(id) DO UPDATE SET
+    name = excluded.name,
+    price = excluded.price;
+</code></pre>
+<p>For rotating batches, declare a request selector:</p>
+<pre><code class="language-html">&lt;spark-ssr job=&quot;refresh-products&quot; every=&quot;10s&quot;
+  fetch=&quot;https://api.example.com/products/:params.category&quot;
+  request=&quot;./queries/next-category.sql&quot; /&gt;
+</code></pre>
+<pre><code class="language-sql">SELECT slug AS category
+FROM categories
+WHERE next_check &lt;= unixepoch('now')
+ORDER BY next_check
+LIMIT 1;
+</code></pre>
+<p>A zero-row selector skips the HTTP request. Selected fields bind as
+<code>:params.name</code>; the engine safely encodes values in the URL. The response
+body and request JSON appear as <code>body</code> and <code>request</code> in
+<code>temp.spark_job_response</code> during the write transaction. Update your queue
+cursor in the same SQL transaction so batches advance only after success.</p>
+<p>The runtime fetches outside the DB lock, applies bounded retries and
+exponential backoff, rejects unlisted origins/redirects, and retains the
+last committed data on failure. HTTP job responses are limited to 8 MiB
+and scheduled no faster than two seconds. This feature is currently
+SQLite-only; loopback HTTP is permitted for local fixtures. Use specific
+public URLs, not a generic user-controlled fetch service.</p>
+<p>For a per-item HTTP 404 or 410, optionally declare
+<code>on-missing=&quot;./jobs/defer-item.sql&quot;</code> after the request attribute. The
+handler receives the original request and a synthetic body such as
+<code>{&quot;status&quot;:404}</code> in the same temporary SQL table. Record a retry time
+or advance the affected queue item; this does not run the ordinary
+success job or publish a new observation. Other failures, including 429,
+retain exponential backoff.</p>
+<p>For private staging jobs, opt into a publication marker such as
+<code>notify=&quot;SELECT revision FROM publication&quot;</code>. The query returns one scalar.
+Increment it in the same transaction when public data changes; otherwise
+no redundant SSE notification/cache invalidation occurs. <code>notify=&quot;SELECT 0&quot;</code>
+is appropriate only for jobs that update a private inbox whose separate
+publication job will notify the UI.</p>
+<h2 id="9-sign-in-uploads-and-advanced-browser-features">9. Sign-in, uploads, and advanced browser features</h2>
+<p>The generated starter configures local authentication. For your own app,
+choose guarded mode (public pages plus protected routes) or private mode
+(all pages protected by default). Supply a strong, persistent session secret;
+enable signup only when intended. Example protected page:</p>
+<pre><code class="language-html">&lt;spark-ssr guard=&quot;session&quot; redirect=&quot;/login&quot; /&gt;
+
+&lt;p&gt;Welcome, {session.email}&lt;/p&gt;
+
+&lt;spark-ssr&gt;
+  documents = SELECT id, title FROM documents WHERE user_id = :session.id
+&lt;/spark-ssr&gt;
+</code></pre>
+<p>Generated APIs with a <code>user_id</code> owner column are scoped to the verified user.
+For custom SQL actions, explicitly enforce ownership. Never store private
+data behind only a browser-side condition.</p>
+<p>Uploads use multipart forms and transactional storage. SQLite stores file
+bytes in the database by default; <code>/uploads/&lt;id&gt;</code> is a virtual route rather
+than a physical uploads folder. Authorize public/shared uploads explicitly,
+and for downloads of opaque attachments use the configured attachments
+policy. Review the <a href="reference.html#data-auth-and-api">core reference</a> for the
+exact upload ACL schema and storage settings before shipping a file-sharing
+app.</p>
+<p>Other optional browser runtime capabilities:</p>
+<ul>
+<li><code>browserStreams</code>: declarative public WebSocket price streams, separate
+from database SSE.</li>
+<li><code>browserActions: true</code>: copy links, export SVG cards as PNG, and verify
+signed receipt chains with downloadable checkpoints.</li>
+<li><code>browserNotifications</code>: a SQL-sourced notification list and opt-in Web Push
+on HTTPS or localhost, with browser permission. Real-device
+HTTPS delivery is still awaiting its own parity test.</li>
+<li>Framework-managed theme/shared state: <code>data-spark-state</code>, reactive
+attributes and explicit persistence.</li>
+</ul>
+<h3 id="countdown-to-a-deadline">Countdown to a deadline</h3>
+<p>Use an ordinary <code>time</code> element with an absolute Unix timestamp in
+milliseconds. Its server-rendered text remains the fallback when JavaScript
+is disabled. Spark displays remaining hours, minutes and seconds, then
+<code>Expired</code> at the deadline; the attribute <code>data-spark-countdown-state</code> is
+<code>running</code> or <code>expired</code> for optional styling.</p>
+<pre><code class="language-html">&lt;time
+  datetime=&quot;{event.deadline_iso}&quot;
+  data-spark-countdown=&quot;{event.deadline_ms}&quot;
+  data-spark-countdown-format=&quot;units&quot;
+&gt;
+  {event.deadline_label}
+&lt;/time&gt;
+</code></pre>
+<p>Omit the format attribute for HH:MM:SS; use <code>units</code> for explicit
+hours, minutes and seconds (for example, 2h 05m 08s). On the same
+page, a companion time element with
+<code>data-spark-countdown-local=&quot;{event.deadline_ms}&quot;</code> displays the deadline
+in the browser's local date and time. Retain an absolute UTC fallback.</p>
+<p>The browser recomputes from the absolute deadline, does not poll the server,
+and automatically handles live panel updates, navigation and background tabs.
+The countdown is display-only; authoritative expiration and eligibility
+must still be enforced on the server.</p>
+<h3 id="same-origin-images-for-canvas-exports">Same-origin images for canvas exports</h3>
+<p>When a remote image provider does not allow browser canvas access, declare a
+named image source in <code>spark.json</code>:</p>
+<pre><code class="language-json">{
+  &quot;imageSources&quot;: {
+    &quot;logos&quot;: &quot;https://images.example.com/logos/:key.png&quot;
+  }
+}
+</code></pre>
+<p>Reference it from ordinary HTML with <code>&lt;img src=&quot;/__spark/image/logos/123&quot; alt=&quot;&quot;&gt;</code>,
+or set <code>data-spark-export-image=&quot;/__spark/image/logos/123&quot;</code> on the SVG image
+used for a download. The key is limited to letters, digits, hyphens and
+underscores. The URL template fixes the HTTPS host and path; it must not point
+at a private service. Spark does not forward browser credentials or follow
+redirects. It checks and converts bounded raster images to PNG, caches them
+for one hour, and performs the fetch outside the database lock. Missing
+logos should retain a visible text fallback.</p>
+<p>See the <a href="reference.html#public-browser-streams-optional">reference</a> for exact
+configuration. A browser cannot subscribe to SSE, WebSockets, or push
+notifications with JavaScript disabled. Spark provides the browser code.</p>
+<h2 id="10-a-real-world-pattern-live-market-dashboards">10. A real-world pattern: live market dashboards</h2>
+<p>A live market dashboard uses the same HTML/SQL pattern rather than special application
+JavaScript:</p>
+<ul>
+<li>A shared layout holds the navigation and live price ticker.</li>
+<li>Components render the ticker, market rows, wave charts and forecast cards.</li>
+<li>SQL files select markets, compute summaries, filter data and generate
+chart geometry.</li>
+<li>Scheduled HTTP jobs select bounded market/pool batches, fetch data,
+and stage the response in SQL inbox tables.</li>
+<li>A separate optional native domain worker validates public market quotes,
+executes the existing prediction model, and signs immutable receipts.
+That specialized crypto/scoring logic is not required for normal Spark apps.</li>
+<li>SSE publishes committed updates to a display that stays mounted during
+navigation.</li>
+<li>A generic HTML receipt-verification control checks signed data locally:</li>
+</ul>
+<pre><code class="language-html">&lt;section data-spark-verify-chain=&quot;/api/receipts&quot;&gt;
+  &lt;textarea data-spark-chain-pin aria-label=&quot;Previous checkpoint&quot;&gt;&lt;/textarea&gt;
+  &lt;button type=&quot;button&quot; data-spark-chain-verify&gt;Verify history&lt;/button&gt;
+  &lt;p role=&quot;status&quot; data-spark-chain-status&gt;&lt;/p&gt;
+  &lt;div data-spark-chain-result hidden&gt;
+    &lt;textarea readonly aria-label=&quot;Verified checkpoint&quot; data-spark-chain-checkpoint&gt;&lt;/textarea&gt;
+    &lt;button type=&quot;button&quot; data-spark-chain-download&gt;Download checkpoint&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+</code></pre>
+<p>Enable <code>&quot;browserActions&quot;: true</code> and implement the documented
+<a href="reference.html#verify-a-signed-receipt-chain">version-1 signed receipt endpoint</a>.
+The browser verifies Ed25519 locally. A saved trusted checkpoint detects
+changes to the key, chain or length. Without one, verification establishes
+internal consistency rather than independently proving publication time.
+Use trusted HTTPS or retain the standalone verifier and checkpoint
+outside the site.</p>
+<p>If you need a specialized native implementation, register it with
+<code>NativeRegistry</code> and bind it as <code>rust:name</code>. It is optional and compiled in
+advance, never evaluated from user input. If you want to import arbitrary
+Node/Bun packages for normal backend programming, use <strong>classic Spark SSR</strong>.</p>
+<h2 id="11-performance-and-production">11. Performance and production</h2>
+<p>Start small: use indexed, parameterized SQL, return only the rows and columns
+a page needs, make focused components, keep layouts mounted, and subscribe
+only to relevant live changes.</p>
+<p>On public non-auth pages, opt into a bounded response/binding snapshot cache
+for deliberately cacheable data:</p>
+<pre><code class="language-html">&lt;spark-ssr cache=&quot;10&quot;&gt;
+  books = ./queries/books.sql
+&lt;/spark-ssr&gt;
+</code></pre>
+<p>The cache is invalidated after committed writes. It does not cache
+authenticated data or form errors; TTL and use of staged publication need
+to match the freshness your application promises. Do not use TTL to disguise
+stale prices. External writes that bypass Spark need an explicit publication
+strategy such as a mirror/revision job.</p>
+<p>See <a href="benchmarks.html">benchmarks</a> for reproducible measurements.
+Benchmark your actual workload; native compilation alone is not proof that
+every route or data access pattern is faster.</p>
+<h3 id="development-and-deployment">Development and deployment</h3>
+<pre><code class="language-sh"># See inferred and actual schema differences.
+npx spark-ssr-rust db diff
+# Apply additive inferred changes.
+npx spark-ssr-rust db push
+# Normal development.
+PORT=4100 npx spark-ssr-rust dev
+# Start production locally.
+PORT=4100 npx spark-ssr-rust start
+# Build a portable native executable.
+npx spark-ssr-rust build --bundle
+</code></pre>
+<p>A normal database push is additive, not destructive. Forced reconciliation is
+an explicit tool with stricter migration checks; back up data and test changes
+on a copy first.</p>
+<p>Copy the portable native executable into its own deployment directory;
+the engine extracts bundled app assets and preserves its SQLite database.
+Existing database files and private credentials are not packaged. Provision
+data separately and retain database, session secret, VAPID state, signing keys
+and other private runtime files across releases. Back them up securely.</p>
+<p>The server binds to loopback by default. For trusted LAN testing,
+configure <code>lanHost</code> with your computer's private IP and restrict access
+to the trusted subnet. Plain HTTP does not protect credentials. For public
+deployment, use a trusted HTTPS reverse proxy and configure <code>externalOrigin</code>
+to the exact public HTTPS origin. Do not combine it with <code>lanHost</code>.
+The production package does not need the Bun or Node runtime.</p>
+<h3 id="verified-spot-order-flow-for-native-assets">Verified spot order flow for native assets</h3>
+<p>When <code>browserOrderFlow</code> is enabled, <code>data-spark-market-contracts</code> accepts
+exact chain-and-contract identities. For native assets without a contract, a
+trusted application may also declare a verified venue asset identity, such as
+<code>spot:usd:BTC:bitcoin</code> or <code>spot:usdt:SOL:solana</code>. The last segment is the
+exchange asset name, lowercased with non-alphanumeric characters removed.
+The runtime only matches identities present in the exchange currency directory
+and an active USD or USDT product listing, and retains the live quote price
+check. A trusted major-market catalog can propose an exact normalized name
+and unique symbol keyed by stable asset ID. Keep aliases for differing names
+in a developer-reviewed mapping. Exact chain contracts take precedence;
+never derive name identities from user input, ambiguous symbols or DEX tickers.
+Single-letter exchange symbols are supported. Bitfinex also accepts
+<code>spot:bitfinex:LEO:unussedleo</code> identities, checked against the cached public
+spot pair and currency catalog. Hyperliquid uses exact <code>hypercore:&lt;tokenId&gt;</code>
+or <code>hyperevm:&lt;contract&gt;</code> identities (never freely chosen token names), and
+subscribes only to verified USDC spot pair IDs. No perpetual contracts
+participate. USD and USDC amounts are converted to USDT using fresh
+exchange quotes before aggregation. Pressure uses the shared observed
+time window across venues; depth uses their current top five levels.
+When conversion or a book goes stale,
+that venue is omitted. DEX contracts still require exact identity matching.</p>
+<p>For loading placeholders, use <code>data-spark-stream-loading</code> and
+<code>data-spark-stream-empty</code> on ticker elements. Both are controlled with the
+native hidden attribute; initial loading ends on the first exchange tick or
+a bounded timeout. For order-flow cards, optional
+<code>data-spark-market-pressure-loading</code> and <code>data-spark-market-depth-loading</code>
+placeholders replace their respective waiting captions for up to 8 seconds.
+Use CSS and respect reduced-motion preferences. Real snapshot data remains
+the fallback after the timeout; no synthetic trades are generated.</p>
+<h3 id="connection-recovery">Connection recovery</h3>
+<p>Every live page uses one SSE connection. The runtime automatically reconnects
+after an offline/online transition or a silent connection after device sleep.
+A transport pulse is not a data change and does not trigger a snapshot request.</p>
+<p>To show connection health, declare a status element:</p>
+<pre><code class="language-html">&lt;span data-spark-connection role=&quot;status&quot;&gt;Connecting&lt;/span&gt;
+</code></pre>
+<p>The runtime sets its text and <code>data-spark-connection-state</code> on the element
+and document root: <code>live</code>, <code>offline</code>, <code>reconnecting</code>, or <code>waiting</code>.
+Style those states without replacing the page or moving interactive controls.</p>
+<p>Public WebSocket rows can supply a collector snapshot time in milliseconds
+with <code>data-spark-stream-snapshot-time</code>. The runtime drops disconnected or
+expired exchange ticks, falls back to the server-rendered quote, and marks
+the row state as <code>live</code>, <code>snapshot</code>, or <code>delayed</code>. Heartbeats are not quotes.</p>
+
+      <p><a href="https://github.com/wilkinnovo/spark-ssr-rust/blob/main/docs/HTML-MODE.md">View Markdown source ↗</a></p>
+    </article>
+  </main>
+  <footer>
+    <div class="shell footer"><span>Spark SSR Rust · MIT</span><a href="https://github.com/wilkinnovo/spark-ssr-rust">GitHub ↗</a></div>
+  </footer>
+</body>
+</html>

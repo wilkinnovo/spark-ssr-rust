@@ -2,8 +2,10 @@ name: Build, test and release
 
 on:
   pull_request:
+    paths-ignore: ['docs/**', 'README.md', 'benchmarks/**', 'scripts/build-docs.mjs']
   push:
     branches: [main]
+    paths-ignore: ['docs/**', 'README.md', 'benchmarks/**', 'scripts/build-docs.mjs']
     tags: ['v*']
   workflow_dispatch:
     inputs:
