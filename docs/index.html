@@ -65,7 +65,17 @@ cd my-app
 npm install
 npm run dev</code></pre>
       <p>For Bun, use <code>bun create spark-ssr-rust-app@beta my-app</code>, then <code>bun install</code> and <code>bun run dev</code>.</p>
-      <p>The starter includes a blog, SQLite, protected admin pages, forms and live updates. It creates local credentials and prints the initial login. Open the address printed by the server.</p>
+      <p>Choose the template at the prompt:</p>
+      <div class="cards templates">
+        <div class="card"><h3>Demo</h3><p>Blog, SQLite, protected admin, forms and live todos. Generates a local author login.</p></div>
+        <div class="card"><h3>Bare bones</h3><p>One HTML page, a minimal config and no sample data or authentication.</p></div>
+      </div>
+      <p>Skip the choice with <code>--template bare</code>:</p>
+      <pre><code>npm create spark-ssr-rust-app@beta my-app -- --template bare
+cd my-app
+npm install
+npm run dev</code></pre>
+      <p>Open the address printed by the server.</p>
       <p><a href="guide.html">Read the guide</a> to learn how the starter is structured and how to build your own pages.</p>
       <details>
         <summary>Start with an empty project</summary>

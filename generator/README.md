@@ -1,8 +1,6 @@
 # create-spark-ssr-rust-app
 
-Create a database-backed Spark SSR Rust app with HTML and SQL. The starter
-includes a blog, private admin pages, CRUD forms, a live todo list and an
-SQLite database. No application JavaScript is needed.
+Create a Spark SSR Rust app with HTML and SQL. Choose the full demo or a bare-bones project. No application JavaScript is needed.
 
 ## Get started
 
@@ -22,12 +20,25 @@ bun install
 bun run dev
 ```
 
+The generator prompts you to choose one of two templates:
+
+| Template | Includes |
+| --- | --- |
+| Demo | Blog, SQLite, private admin pages, CRUD forms and live todos |
+| Bare bones | One HTML page, minimal configuration and an empty SQLite database |
+
+For a noninteractive install, pass `--template demo` or `--template bare`.
+
+```sh
+npm create spark-ssr-rust-app@beta my-app -- --template bare
+```
+
 Open the address printed by the server. Port 3000 is the default;
 use `PORT=4100 npm run dev` to choose another free port.
 
-The generator creates a unique local author password and session secret
+The demo creates a unique local author password and session secret
 under `.spark/`, prints the initial login, and leaves existing files
-untouched. Public signup is disabled by default. Keep the private files
+untouched. The bare template has no auth or sample data. Public signup is disabled by default in the demo. Keep the private files
 out of version control.
 
 ## Commands

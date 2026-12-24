@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory(prefix="spark-starter-") as directory:
     subprocess.run(["npm","install","--offline","--ignore-scripts","--no-audit","--no-fund","--cache",str(root/"npm-cache"),str(generator)],cwd=tools,check=True,capture_output=True)
     cli=tools/"node_modules/.bin/create-spark-ssr-rust-app"
     project=root/"my-blog"
-    r=subprocess.run([cli,project,"--yes"],capture_output=True,text=True); assert r.returncode==0,r.stderr
+    r=subprocess.run([cli,project,"--template","demo","--yes"],capture_output=True,text=True); assert r.returncode==0,r.stderr
     config=json.loads((project/"package.json").read_text())
     assert config["dependencies"]["spark-ssr-rust"]=="0.1.0-beta.1"
     assert not (project/"bin/spark-ssr").exists()
@@ -83,4 +83,19 @@ with tempfile.TemporaryDirectory(prefix="spark-starter-") as directory:
         assert call(host,"GET","/blog/hello-spark")[0]==200
         assert call(host,"GET","/blog/my-new-post")[0]==404
         assert call(host,"POST","/api/login",{"email":"deploy@example.invalid","password":"fixture-deployment-password"})[0]==303
-print("PASS: packed generator, registry core, npm install, scaffold, blog/admin/private drafts, CRUD/job/todo, restart and standalone deployment")
+    bare=root/"bare-app"
+    r=subprocess.run([cli,bare,"--template","bare","--yes"],capture_output=True,text=True)
+    assert r.returncode==0,r.stderr
+    assert not (bare/".spark").exists()
+    assert not (bare/"seed").exists()
+    assert not (bare/"pages/admin").exists()
+    installed=subprocess.run(["npm","install","--ignore-scripts","--no-audit","--no-fund"],cwd=bare,capture_output=True,text=True,timeout=30)
+    assert installed.returncode==0,installed.stderr
+    with server(bare,["npm","run","dev"]) as host:
+        status,_,html=call(host,"GET","/")
+        assert status==200 and "Hello, Spark!" in html,html
+        assert call(host,"GET","/admin")[0]==404
+    built=subprocess.run(["npm","run","build"],cwd=bare,capture_output=True,text=True,timeout=60)
+    assert built.returncode==0,built.stderr
+    assert (bare/"dist-spark-ssr").is_file()
+print("PASS: packed generator, registry core, demo blog/admin/private drafts, CRUD/job/todo, restart, standalone build, bare HTML starter")

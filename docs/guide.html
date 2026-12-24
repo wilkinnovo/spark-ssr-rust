@@ -59,7 +59,7 @@ those browser features work with JavaScript disabled.</p>
 native Full HTML Mode beta. The initial binary target is Linux x64
 with glibc. It does not replace the Bun-based Spark SSR package.</p>
 <h2 id="1-start-a-new-project">1. Start a new project</h2>
-<p>Use the app generator to create a ready-to-run database-backed blog.</p>
+<p>Use the app generator to create a full demo app or a bare-bones HTML starter.</p>
 <pre><code class="language-sh">npm create spark-ssr-rust-app@beta my-app
 cd my-app
 npm install
@@ -71,13 +71,21 @@ cd my-app
 bun install
 bun run dev
 </code></pre>
+<p>Choose one of two templates at the prompt:</p>
+<ul>
+<li><strong>Demo:</strong> a blog, private admin, CRUD forms, SQLite, live todos and a background job.</li>
+<li><strong>Bare bones:</strong> one HTML page, minimal configuration and no sample data or authentication.</li>
+</ul>
+<p>Skip the prompt by specifying the template:</p>
+<pre><code class="language-sh">npm create spark-ssr-rust-app@beta my-app -- --template bare
+# Or: npm create spark-ssr-rust-app@beta my-app -- --template demo
+</code></pre>
 <p>Open the address shown in the terminal. The default port is 3000;
-use <code>PORT=4100 npm run dev</code> for a different port. The generator creates a
+use <code>PORT=4100 npm run dev</code> for a different port. The demo generates a
 unique author password and session secret in the ignored <code>.spark/</code>
-directory. It prints the initial login once; signup is disabled by default.</p>
-<p>The starter has a blog, private admin dashboard, CRUD forms, SQLite,
-live todos and a background job. Use <code>npm run start</code> to serve the app
-and <code>npm run build</code> to produce its standalone native executable.</p>
+directory. It prints the initial login; signup is disabled by default.</p>
+<p>Use <code>npm run start</code> to serve the app and <code>npm run build</code> to produce its
+standalone native executable.</p>
 <p>You can also install the core without the generator. The small bookshelf
 example is included with it:</p>
 <pre><code class="language-sh">mkdir my-shelf

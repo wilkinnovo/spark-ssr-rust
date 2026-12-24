@@ -2,7 +2,7 @@
 
 ## create-spark-ssr-rust-app 0.1.0-beta.1 (2026-12-24)
 
-- Generates a database app with a blog, private admin pages, live forms and todos.
+- Offers two templates: a demo with a blog, private admin, live forms and todos, or a bare-bones HTML starter.
 - Installs the published Spark SSR Rust beta instead of bundling an engine.
 - Creates local credentials and refuses to overwrite a non-empty project.
 

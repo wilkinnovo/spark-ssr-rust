@@ -1,0 +1,11 @@
+{
+  "name": "spark-app",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "dev": "spark-ssr-rust dev",
+    "start": "spark-ssr-rust start",
+    "db": "spark-ssr-rust db",
+    "build": "spark-ssr-rust build --bundle"
+  }
+}

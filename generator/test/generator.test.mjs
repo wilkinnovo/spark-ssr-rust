@@ -25,3 +25,23 @@ test('scaffold depends on core, generates private credentials, refuses overwrite
   assert.equal(readFileSync(join(target,'.spark/admin-password'),'utf8'),secret);
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+test('bare starter has no auth, sample data or private credentials', () => {
+ const dir = mkdtempSync(join(tmpdir(), 'spark-bare-test-'));
+ try {
+  const target = join(dir, 'bare');
+  const r = spawnSync(process.execPath, [cli, target, '--template', 'bare', '--yes'], {encoding:'utf8'});
+  assert.equal(r.status, 0, r.stderr);
+  const pkg = JSON.parse(readFileSync(join(target, 'package.json'), 'utf8'));
+  assert.equal(pkg.dependencies['spark-ssr-rust'], '0.1.0-beta.1');
+  assert.match(readFileSync(join(target, 'pages/index.html'), 'utf8'), /Hello, Spark!/);
+  assert.ok(!existsSync(join(target, '.spark')));
+  assert.ok(!existsSync(join(target, 'seed')));
+  assert.ok(!existsSync(join(target, 'pages/admin')));
+  assert.equal(JSON.parse(readFileSync(join(target, 'spark.json'))).auth, undefined);
+  assert.notEqual(spawnSync(process.execPath, [cli, join(dir,'wrong'), '--template', 'wrong'], {encoding:'utf8'}).status, 0);
+  assert.ok(!existsSync(join(dir, 'wrong')));
+ } finally {
+  rmSync(dir, {recursive:true,force:true});
+ }
+});

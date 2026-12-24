@@ -13,8 +13,22 @@
   "bin": {
     "create-spark-ssr-rust-app": "bin/index.mjs"
   },
-  "files": ["bin", "template-ssr", "README.md", "LICENSE"],
-  "scripts": {"test": "node --test test/*.test.mjs"},
-  "engines": {"node": ">=18"},
-  "publishConfig": {"access": "public", "tag": "beta", "registry": "https://registry.npmjs.org"}
+  "files": [
+    "bin",
+    "template-ssr",
+    "template-bare",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "beta",
+    "registry": "https://registry.npmjs.org"
+  }
 }

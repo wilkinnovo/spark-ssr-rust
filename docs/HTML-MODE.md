@@ -16,7 +16,7 @@ with glibc. It does not replace the Bun-based Spark SSR package.
 
 ## 1. Start a new project
 
-Use the app generator to create a ready-to-run database-backed blog.
+Use the app generator to create a full demo app or a bare-bones HTML starter.
 
 ```sh
 npm create spark-ssr-rust-app@beta my-app
@@ -34,14 +34,25 @@ bun install
 bun run dev
 ```
 
-Open the address shown in the terminal. The default port is 3000;
-use `PORT=4100 npm run dev` for a different port. The generator creates a
-unique author password and session secret in the ignored `.spark/`
-directory. It prints the initial login once; signup is disabled by default.
+Choose one of two templates at the prompt:
 
-The starter has a blog, private admin dashboard, CRUD forms, SQLite,
-live todos and a background job. Use `npm run start` to serve the app
-and `npm run build` to produce its standalone native executable.
+- **Demo:** a blog, private admin, CRUD forms, SQLite, live todos and a background job.
+- **Bare bones:** one HTML page, minimal configuration and no sample data or authentication.
+
+Skip the prompt by specifying the template:
+
+```sh
+npm create spark-ssr-rust-app@beta my-app -- --template bare
+# Or: npm create spark-ssr-rust-app@beta my-app -- --template demo
+```
+
+Open the address shown in the terminal. The default port is 3000;
+use `PORT=4100 npm run dev` for a different port. The demo generates a
+unique author password and session secret in the ignored `.spark/`
+directory. It prints the initial login; signup is disabled by default.
+
+Use `npm run start` to serve the app and `npm run build` to produce its
+standalone native executable.
 
 You can also install the core without the generator. The small bookshelf
 example is included with it:
