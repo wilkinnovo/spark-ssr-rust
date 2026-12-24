@@ -1,4 +1,4 @@
-// Generate HTML from the Markdown documentation. No browser JavaScript.
+// Generate static HTML from the Markdown documentation.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
@@ -41,17 +41,32 @@ for (const [source, dest, title] of [
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${title} | Spark SSR Rust</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <script src="theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <div class="header">
-      <a class="brand" href="./">Spark SSR <span>Rust</span></a>
-      <nav aria-label="Main navigation">
-        ${links.map(([href,label]) => `<a href="${href}"${href===dest?' aria-current="page"':''}>${label}</a>`).join('\n        ')}
-        <a href="${repo}">GitHub ↗</a>
-      </nav>
+  <header class="sidebar">
+    <button class="logo" type="button" data-theme-toggle title="Toggle theme" aria-label="Toggle theme">⚡</button>
+    <a class="mobile-brand" href="index.html">Spark SSR Rust</a>
+    <nav class="rail" aria-label="Main navigation">
+      ${links.map(([href, label]) => `<a href="${href}"${href === dest ? ' aria-current="page"' : ''}>${label}</a>`).join('\n      ')}
+    </nav>
+    <div class="rail-foot">
+      <a href="https://github.com/wilkinnovo/spark-ssr-rust" aria-label="GitHub">GitHub ↗</a>
+      <span class="mark">⚡</span>
+      <span>Rust SSR</span>
     </div>
+    <details class="mobile-menu">
+      <summary aria-label="Menu"><span></span><span></span><span></span></summary>
+      <nav aria-label="Mobile navigation">
+        ${links.map(([href, label]) => `<a href="${href}"${href === dest ? ' aria-current="page"' : ''}>${label}</a>`).join('\n        ')}
+        <a href="https://github.com/wilkinnovo/spark-ssr-rust">GitHub ↗</a>
+      </nav>
+    </details>
   </header>
   <main class="document">
     <aside aria-label="On this page">
@@ -64,7 +79,18 @@ ${content}
     </article>
   </main>
   <footer>
-    <div class="shell footer"><span>Spark SSR Rust · MIT</span><a href="${repo}">GitHub ↗</a></div>
+    <div class="shell footer">
+      <span class="brand">⚡ SPARK SSR RUST</span>
+      <span class="separator">·</span>
+      <a href="https://www.npmjs.com/package/spark-ssr-rust">spark-ssr-rust</a>
+      <span class="separator">·</span>
+      <a href="https://www.npmjs.com/package/create-spark-ssr-rust-app">create</a>
+      <span class="separator">·</span>
+      <a href="https://spark-html.dev">Spark HTML</a>
+      <span class="separator">·</span>
+      <a href="https://github.com/wilkinnovo/spark-ssr-rust">GitHub ↗</a>
+      <span class="license">MIT</span>
+    </div>
   </footer>
 </body>
 </html>

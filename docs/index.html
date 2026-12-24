@@ -5,27 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Native Rust server rendering for HTML and SQL applications.">
   <title>Spark SSR Rust</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <script src="theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <div class="header">
-      <a class="brand" href="./">Spark SSR <span>Rust</span></a>
-      <nav aria-label="Main navigation">
-        <a href="./" aria-current="page">Home</a>
+  <header class="sidebar">
+    <button class="logo" type="button" data-theme-toggle title="Toggle theme" aria-label="Toggle theme">⚡</button>
+    <a class="mobile-brand" href="index.html">Spark SSR Rust</a>
+    <nav class="rail" aria-label="Main navigation">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="guide.html">Guide</a>
+      <a href="reference.html">Reference</a>
+      <a href="benchmarks.html">Benchmarks</a>
+    </nav>
+    <div class="rail-foot">
+      <a href="https://github.com/wilkinnovo/spark-ssr-rust" aria-label="GitHub">GitHub ↗</a>
+      <span class="mark">⚡</span>
+      <span>Rust SSR</span>
+    </div>
+    <details class="mobile-menu">
+      <summary aria-label="Menu"><span></span><span></span><span></span></summary>
+      <nav aria-label="Mobile navigation">
+        <a href="index.html" aria-current="page">Home</a>
         <a href="guide.html">Guide</a>
         <a href="reference.html">Reference</a>
         <a href="benchmarks.html">Benchmarks</a>
         <a href="https://github.com/wilkinnovo/spark-ssr-rust">GitHub ↗</a>
       </nav>
-    </div>
+    </details>
   </header>
 
   <main class="shell">
     <section class="hero">
       <div>
         <p class="eyebrow">Spark SSR Rust · Beta</p>
-        <h1>Build with HTML.<br>Run on Rust.</h1>
+        <h1>Build with <em>HTML.</em><br><span class="subtitle">Run on Rust.</span></h1>
         <p class="lede">Write HTML and SQL. The server renders pages, handles forms, runs database jobs and sends live updates. No application JavaScript is required.</p>
         <div class="buttons">
           <a class="button primary" href="guide.html">Read the guide</a>
@@ -41,12 +59,14 @@
         <div class="code-label">pages/index.html</div>
         <pre><code>&lt;h1&gt;Books&lt;/h1&gt;
 
-&lt;template each="book in books"&gt;
+&lt;template each=<span class="keyword">"book in books"</span>&gt;
   &lt;p&gt;{book.title}&lt;/p&gt;
 &lt;/template&gt;
 
 &lt;spark-ssr&gt;
-  books = SELECT title FROM books ORDER BY title
+  books = <span class="keyword">SELECT</span> title
+          <span class="keyword">FROM</span> books
+          <span class="keyword">ORDER BY</span> title
 &lt;/spark-ssr&gt;</code></pre>
       </div>
     </section>
@@ -99,7 +119,18 @@ npx spark-ssr-rust dev</code></pre>
   </main>
 
   <footer>
-    <div class="shell footer"><span>Spark SSR Rust · MIT</span><a href="https://github.com/wilkinnovo/spark-ssr-rust">GitHub ↗</a></div>
+    <div class="shell footer">
+      <span class="brand">⚡ SPARK SSR RUST</span>
+      <span class="separator">·</span>
+      <a href="https://www.npmjs.com/package/spark-ssr-rust">spark-ssr-rust</a>
+      <span class="separator">·</span>
+      <a href="https://www.npmjs.com/package/create-spark-ssr-rust-app">create</a>
+      <span class="separator">·</span>
+      <a href="https://spark-html.dev">Spark HTML</a>
+      <span class="separator">·</span>
+      <a href="https://github.com/wilkinnovo/spark-ssr-rust">GitHub ↗</a>
+      <span class="license">MIT</span>
+    </div>
   </footer>
 </body>
 </html>
