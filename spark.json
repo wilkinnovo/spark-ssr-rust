@@ -1,0 +1,6 @@
+{
+  "port": 3421,
+  "livePanels": true,
+  "db": "sqlite://./spark.sqlite3",
+  "seed": { "todos": "./seed/todos.json" }
+}

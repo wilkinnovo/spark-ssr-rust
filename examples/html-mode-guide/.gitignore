@@ -1,0 +1,4 @@
+shelf.db*
+.spark/
+dist-html/
+dist-spark-ssr

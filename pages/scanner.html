@@ -1,0 +1,51 @@
+<h1>Live scanner</h1>
+<p class="scanner-note">The rankings and alerts below are simulated.</p>
+<p><span class="live-status" data-spark-connection>Waiting for live data</span>
+<noscript>JavaScript is off. This snapshot still works; reload to see newer data.</noscript></p>
+<div class="scanner-controls">
+  <form action="/scanner" method="get" class="filter">
+    <label for="scanner-filter">Filter tokens</label>
+    <input id="scanner-filter" name="q" autocomplete="off" maxlength="60">
+    <button type="submit">Apply</button>
+  </form>
+  <form action="/api/scanner/advance" method="post">
+    <button type="submit">Advance simulation</button>
+  </form>
+</div>
+<section aria-labelledby="chart-heading">
+  <h2 id="chart-heading">Simulated score chart</h2>
+  <p>Rust renders the simulated chart as SVG, with no application JavaScript.</p>
+  <iframe class="chart-frame" src="/scanner/chart?embed=1" title="Simulated score chart" loading="lazy"></iframe>
+</section>
+<section aria-labelledby="alerts-heading">
+  <h2 id="alerts-heading">Recent simulated alerts</h2>
+  <ul class="scanner-alerts" id="scanner-alerts" data-spark-live data-spark-on="job:scanner-tick /api/scanner/advance">
+    <template each="notice in alerts">
+      <li data-spark-key="{notice.tick}"><span data-spark-cell>{notice.headline}</span></li>
+    </template>
+  </ul>
+</section>
+<section aria-labelledby="candidates-heading">
+  <h2 id="candidates-heading">Pump candidates</h2>
+  <table class="scanner-table">
+    <thead><tr><th scope="col">Token</th><th scope="col">Market</th><th scope="col">Score</th><th scope="col">1h Δ</th></tr></thead>
+    <tbody id="scanner-candidates" data-spark-live data-spark-on="job:scanner-tick /api/scanner/advance">
+      <template each="token in candidates">
+        <tr data-spark-key="{token.id}">
+          <th scope="row" data-spark-cell>{token.symbol}</th>
+          <td data-spark-cell>{token.market}</td>
+          <td data-spark-cell>{token.score}</td>
+          <td data-spark-cell>{token.move}%</td>
+        </tr>
+      </template>
+    </tbody>
+  </table>
+</section>
+
+<spark-ssr>
+  candidates = SELECT id, symbol, score, move, market FROM scanner_candidates WHERE instr(lower(symbol), lower(coalesce(:query.q, ''))) != 0 ORDER BY score DESC, id
+  alerts = SELECT tick, headline FROM scanner_alerts ORDER BY tick DESC LIMIT 12
+  POST /api/scanner/advance -> UPDATE scanner_clock SET tick = tick + 1 WHERE id = 1
+</spark-ssr>
+<spark-ssr job="scanner-tick" every="1s" />
+<spark-ssr job="scanner-advance" on="POST /api/scanner/advance" />

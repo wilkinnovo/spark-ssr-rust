@@ -1,0 +1,11 @@
+<title>{book.title} · My bookshelf</title>
+<main>
+  <a href="/">← Back to bookshelf</a>
+  <h1>{book.title}</h1>
+  <p>By {book.author}</p>
+  <template if="book.finished"><p>Finished</p></template>
+  <template else><p>To read</p></template>
+</main>
+<spark-ssr>
+  book = SELECT id, title, author, finished FROM books WHERE id = :params.id LIMIT 1
+</spark-ssr>

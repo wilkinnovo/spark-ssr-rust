@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task board</title>
+  <link rel="stylesheet" href="/style.css">
+  <template unless="pause"><meta http-equiv="refresh" content="3"></template>
+</head>
+<body class="board">
+  <template unless="todos"><p>No tasks yet.</p></template>
+  <ul class="tasks">
+    <template each="todo in todos">
+      <li>
+        <p><a href="/task/{todo.id}" target="_parent">{todo.title}</a>
+        <template if="todo.done"><span class="status">Done</span></template>
+        <template unless="todo.done"><span class="status">Open</span></template></p>
+        <form action="/api/todos/toggle" method="post">
+          <input type="hidden" name="id" value="{todo.id}">
+          <template if="pause"><input type="hidden" name="_redirect" value="/board?static=1"></template>
+          <button type="submit">Toggle done</button>
+        </form>
+        <form action="/api/todos/delete" method="post">
+          <input type="hidden" name="id" value="{todo.id}">
+          <template if="pause"><input type="hidden" name="_redirect" value="/board?static=1"></template>
+          <button type="submit">Delete</button>
+        </form>
+      </li>
+    </template>
+  </ul>
+</body>
+</html>
+
+<spark-ssr>
+  todos = SELECT id, title, done FROM todos ORDER BY id DESC
+  pause = SELECT 1 WHERE :query.static = '1'
+  POST /api/todos/toggle -> UPDATE todos SET done = 1 - done WHERE id = :body.id
+  POST /api/todos/delete -> DELETE FROM todos WHERE id = :body.id
+</spark-ssr>

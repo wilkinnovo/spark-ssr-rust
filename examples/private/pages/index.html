@@ -1,0 +1,8 @@
+<h1>Private workspace</h1>
+<p>Signed in as {session.name}.</p>
+<template each="profile in viewer"><p>Your account ID: {profile.id}</p></template>
+<form method="post" action="/api/logout"><button type="submit">Sign out</button></form>
+
+<spark-ssr>
+  viewer = SELECT id FROM users WHERE id = :session.id
+</spark-ssr>

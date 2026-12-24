@@ -1,0 +1,11 @@
+<template each="task in task">
+  <h1>{task.title}</h1>
+  <template if="task.done"><p>Complete</p></template>
+  <template unless="task.done"><p>Open</p></template>
+</template>
+<template unless="task" status="404"><h1>Task not found</h1></template>
+<p><a href="/">Back to tasks</a></p>
+
+<spark-ssr>
+  task = SELECT id, title, done FROM todos WHERE id = :params.id
+</spark-ssr>

@@ -1,0 +1,12 @@
+<h1>Optional native Rust</h1>
+<p>{info.message}</p>
+<template each="row in counts"><p>Recorded clicks: {row.total}</p><p>Native job: {row.logged}</p></template>
+<form action="/api/poke" method="post"><button type="submit">Run compiled Rust</button></form>
+
+<spark-ssr>
+  info = rust:runtime
+  counts = SELECT total, logged FROM counter
+  POST /api/poke -> rust:counter
+</spark-ssr>
+
+<spark-ssr job="record" on="POST /api/poke" />

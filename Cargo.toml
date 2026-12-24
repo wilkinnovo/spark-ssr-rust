@@ -1,0 +1,34 @@
+[package]
+name = "spark-ssr-html-rust"
+version = "0.1.0-beta.1"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/wilkinnovo/spark-ssr-rust"
+publish = false
+
+[dependencies]
+axum = { version = "0.8", features = ["multipart"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "sync", "time", "signal"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+rusqlite = { version = "0.37", features = ["bundled", "extra_check", "hooks", "backup"] }
+regex = "1"
+form_urlencoded = "1"
+serde_json = "1"
+percent-encoding = "2"
+
+argon2 = { version = "0.5", features = ["std"] }
+base64 = "0.22"
+ring = "0.17"
+hmac = "0.12"
+sha2 = "0.10"
+getrandom = { version = "0.2", features = ["std"] }
+lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "rustls", "webpki-roots", "aws-lc-rs"] }
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "gzip"] }
+url = "2"
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs"] }
+postgres = { version = "0.19", features = ["with-serde_json-1"] }
+postgres-native-tls = "0.5"
+native-tls = "0.2"
+bytes = "1"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+flate2 = "1"

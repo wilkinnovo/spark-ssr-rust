@@ -1,0 +1,19 @@
+<h1>Tasks</h1>
+<p>HTML templates, native forms, and a Rust server. No JavaScript runs in this app.</p>
+<form action="/api/todos/add" method="post" class="add">
+  <label for="title">New task</label>
+  <input id="title" name="title" required maxlength="120" autocomplete="off">
+  <button type="submit">Add task</button>
+</form>
+<section aria-labelledby="tasks-heading">
+  <h2 id="tasks-heading">Task board</h2>
+  <p>The board refreshes every few seconds. The form above stays put.</p>
+  <iframe src="/board" title="Live task board"></iframe>
+  <p><a href="/board?static=1">Open without auto-refresh</a></p>
+</section>
+
+<spark-ssr>
+  POST /api/todos/add -> INSERT INTO todos (title) VALUES (trim(:body.title))
+</spark-ssr>
+<spark-ssr job="task-added" on="POST /api/todos/add" />
+<spark-ssr job="trim-audit" every="1h" />

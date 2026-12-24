@@ -1,0 +1,15 @@
+/target/
+/bin/
+/manifest.json
+/*.tgz
+/*.sqlite3*
+/__pycache__/
+**/__pycache__/
+**/.spark/
+**/shelf.db*
+**/dist-spark-ssr
+/THIRD-PARTY-NOTICES.txt
+/node_modules/
+/.spark/
+/dist-html/
+/dist-spark-ssr/

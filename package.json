@@ -1,0 +1,43 @@
+{
+  "name": "spark-ssr-rust",
+  "version": "0.1.0-beta.1",
+  "description": "Native Rust server rendering and full HTML mode for Spark.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wilkinnovo/spark-ssr-rust.git"
+  },
+  "homepage": "https://github.com/wilkinnovo/spark-ssr-rust",
+  "bugs": {
+    "url": "https://github.com/wilkinnovo/spark-ssr-rust/issues"
+  },
+  "bin": {
+    "spark-ssr-rust": "bin/spark-ssr-rust"
+  },
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "libc": [
+    "glibc"
+  ],
+  "files": [
+    "bin/spark-ssr-rust",
+    "manifest.json",
+    "docs",
+    "examples/html-mode-guide",
+    "benchmarks",
+    "THIRD-PARTY-NOTICES.txt"
+  ],
+  "scripts": {
+    "prepare:runtime": "python3 scripts/generate-notices.py && node scripts/prepare-runtime.mjs",
+    "prepack": "npm run prepare:runtime"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "beta",
+    "registry": "https://registry.npmjs.org"
+  }
+}

@@ -1,0 +1,34 @@
+<title>My bookshelf</title>
+<main>
+  <h1>My bookshelf</h1>
+  <p>HTML, SQL, and a live local database.</p>
+  <form action="/" method="get">
+    <label>Search books <input type="search" name="q" value="{q}" maxlength="120"></label>
+    <button>Find</button>
+  </form>
+  <ul id="bookshelf" data-spark-live data-spark-on="/api/books/add /api/books/toggle">
+    <template each="book in books" key="book.id">
+      <li data-spark-key="{book.id}">
+        <article import="/components/book-row" book="{book}"></article>
+      </li>
+    </template>
+    <template if="books.length === 0"><li>No books found.</li></template>
+  </ul>
+  <h2>Add a book</h2>
+  <form method="post" action="/api/books/add">
+    <label>Title <input name="title" required maxlength="120"></label>
+    <label>Author <input name="author" required maxlength="120"></label>
+    <input type="hidden" name="_redirect" value="/">
+    <input type="hidden" name="_flash" value="Book added.">
+    <button>Add book</button>
+  </form>
+  <spark-flash />
+  <p><span data-spark-connection>Connecting to live updates</span></p>
+</main>
+<spark-ssr live />
+<spark-ssr>
+  GET /api/shelf -> books = ./queries/books.sql
+  POST /api/books/add -> ./queries/add-book.sql
+  POST /api/books/toggle -> ./queries/toggle-book.sql
+</spark-ssr>
+<spark-ssr job="log-add" on="POST /api/books/add" />

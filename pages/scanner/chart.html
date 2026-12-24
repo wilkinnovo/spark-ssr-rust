@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulated score history</title>
+  <link rel="stylesheet" href="/style.css">
+  <template unless="pause"><meta http-equiv="refresh" content="3"></template>
+</head>
+<body class="graph-panel">
+<template each="chart in plot">
+  <svg class="score-graph" viewBox="0 0 600 158" role="img" aria-labelledby="graph-title graph-desc">
+    <title id="graph-title">Simulated scanner score history</title>
+    <desc id="graph-desc">Up to 60 observations. Latest score: {chart.latest} out of 100.</desc>
+    <path class="chart-grid" d="M35 20H575 M35 75H575 M35 130H575"/>
+    <text x="4" y="24">100</text><text x="9" y="79">50</text><text x="15" y="134">0</text>
+    <polyline class="score-line" points="{chart.points}" />
+    <text x="35" y="151">Earlier</text><text x="575" y="151" text-anchor="end">Now</text>
+  </svg>
+  <p>Latest score: <strong>{chart.latest}/100</strong> · Tick {chart.tick}</p>
+</template>
+<p><a href="/scanner/chart?static=1">Open a still chart</a></p>
+</body>
+</html>
+
+<spark-ssr>
+  plot = WITH points AS (SELECT tick, score FROM scanner_samples ORDER BY tick DESC LIMIT 60), latest AS (SELECT tick, score FROM points ORDER BY tick DESC LIMIT 1) SELECT (SELECT group_concat(point, ' ') FROM (SELECT printf('%d,%d', 35 + (p.tick - latest.tick + 59) * 9, 130 - p.score * 110 / 100) AS point FROM points p ORDER BY p.tick)) AS points, latest.score AS latest, latest.tick AS tick FROM latest
+  pause = SELECT 1 WHERE :query.static = '1'
+</spark-ssr>

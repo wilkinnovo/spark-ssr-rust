@@ -1,0 +1,10 @@
+:root { color-scheme: light dark; font: 16px/1.55 system-ui, sans-serif; }
+body { max-width: 720px; margin: 0 auto; padding: 24px; }
+nav, form, .book { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+nav { border-bottom: 1px solid GrayText; padding-bottom: 12px; }
+main { padding-block: 22px; }
+input, button { font: inherit; padding: 6px 10px; }
+input { max-width: 100%; }
+ul { padding: 0; list-style: none; }
+li { border-bottom: 1px solid GrayText; padding-block: 14px; }
+.book strong { display: block; }

@@ -1,0 +1,6 @@
+{
+  "port": 4100,
+  "db": "sqlite://./shelf.db",
+  "livePanels": true,
+  "openapi": true
+}

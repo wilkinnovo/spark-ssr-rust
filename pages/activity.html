@@ -1,0 +1,8 @@
+<h1>Activity</h1>
+<p>A declared SQL job records an entry when the add form commits.</p>
+<template unless="events"><p>No new tasks yet.</p></template>
+<ul><template each="entry in events"><li>{entry.event} · {entry.created_at} UTC</li></template></ul>
+
+<spark-ssr>
+  events = SELECT event, created_at FROM audit ORDER BY id DESC LIMIT 50
+</spark-ssr>

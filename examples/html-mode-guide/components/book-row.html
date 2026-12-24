@@ -1,0 +1,11 @@
+<div class="book">
+  <a href="/books/{book.id}"><strong>{book.title}</strong></a>
+  <span>{book.author}</span>
+  <template if="book.finished"><span>Finished</span></template>
+  <template else><span>To read</span></template>
+  <form action="/api/books/toggle" method="post">
+    <input type="hidden" name="id" value="{book.id}">
+    <input type="hidden" name="_redirect" value="/">
+    <button>{book.finished ? 'Mark unread' : 'Finish book'}</button>
+  </form>
+</div>

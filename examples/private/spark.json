@@ -1,0 +1,5 @@
+{
+  "port": 3422,
+  "auth": { "table": "users", "identity": "email", "secret": "ENV.SESSION_SECRET" },
+  "seed": { "users": "./seed/users.json" }
+}
