@@ -1,0 +1,88 @@
+<main spark-ignore class="shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Spark SSR Rust · Beta</p>
+        <h1>Build with <em>HTML.</em><br><span class="subtitle">Run on Rust.</span></h1>
+        <p class="lede">Write pages in HTML and queries in SQL. Spark renders them on a native Rust server. It handles forms, database jobs and live updates without application JavaScript.</p>
+        <div class="buttons">
+          <a class="button primary" href="#install">Get started</a>
+          <a class="button" href="https://github.com/wilkinnovo/spark-ssr-rust">Source on GitHub</a>
+        </div>
+        <div class="stats">
+          <span class="pill green">Linux x64</span>
+          <span class="pill">MIT</span>
+          <span class="pill">Native executable</span>
+        </div>
+      </div>
+      <div class="card code-card">
+        <div class="code-label">pages/index.html</div>
+        <pre><code class="language-html">&lt;h1&gt;Books&lt;/h1&gt;
+
+&lt;template each=&quot;book in books&quot;&gt;
+  &lt;p&gt;{book.title}&lt;/p&gt;
+&lt;/template&gt;
+
+&lt;spark-ssr&gt;
+  books = SELECT title
+          FROM books
+          ORDER BY title
+&lt;/spark-ssr&gt;</code></pre>
+      </div>
+    </section>
+
+    <section aria-label="Features" class="cards">
+      <div class="card"><h3>HTML components</h3><p>Routes, layouts, imports, slots, loops and conditional templates.</p></div>
+      <div class="card"><h3>SQL backend</h3><p>SQLite or PostgreSQL, bound queries, forms, JSON APIs and scheduled jobs.</p></div>
+      <div class="card"><h3>Live pages</h3><p>Server-sent events and layout-preserving navigation with Spark's optional browser runtime.</p></div>
+    </section>
+
+    <section id="install">
+      <p class="eyebrow">Get started</p>
+      <h2>Create an app</h2>
+      <pre><code class="language-sh">npm create spark-ssr-rust-app@beta my-app
+cd my-app
+npm install
+npm run dev</code></pre>
+      <p>With Bun:</p>
+      <pre><code class="language-sh">bun create spark-ssr-rust-app@beta my-app
+cd my-app
+bun install
+bun run dev</code></pre>
+      <p>Choose the template at the prompt:</p>
+      <div class="cards templates">
+        <div class="card"><h3>Demo</h3><p>A blog, SQLite database, private admin pages and live todos. The terminal prints the initial login.</p></div>
+        <div class="card"><h3>Bare bones</h3><p>One HTML page, a small config file and no sample data or authentication.</p></div>
+      </div>
+      <p>Skip the choice with <code>--template bare</code>:</p>
+      <pre><code class="language-sh">npm create spark-ssr-rust-app@beta my-app -- --template bare
+cd my-app
+npm install
+npm run dev</code></pre>
+      <p>Open the address printed by the server.</p>
+      <p>Read the <a href="guide">guide</a> to learn how to write pages, queries and forms.</p>
+      <details>
+        <summary>Start with an empty project</summary>
+        <pre><code class="language-sh">mkdir my-app
+cd my-app
+npm init -y
+npm install spark-ssr-rust@beta
+mkdir pages
+printf '&lt;h1&gt;Hello, Spark!&lt;/h1&gt;\n' &gt; pages/index.html
+npx spark-ssr-rust dev</code></pre>
+      </details>
+      <p>The beta targets Linux x64 with glibc and OpenSSL 3. Once installed, the server runs without Node or Bun.</p>
+    </section>
+
+    <section id="compatibility">
+      <h2>Part of Spark</h2>
+      <p>Spark SSR Rust follows the conventions of <a href="https://spark-html.dev">Spark HTML</a>. It is a separate native server alongside the Bun-based Spark SSR engine.</p>
+      <p class="note">The Rust server supports <code>await</code> for server data, not the client-side JavaScript promise lifecycle. It does not execute arbitrary application JavaScript.</p>
+      <p>Compare the native and Bun servers in the <a href="benchmarks">benchmark report</a>.</p>
+    </section>
+  </main>
+
+<script>
+  let pageTitle = 'Spark SSR Rust';
+  let pageDescription = 'Native Rust server rendering for HTML and SQL applications.';
+  onMount(() => window.enhanceDocs?.(document.querySelector('[name="home"]')));
+</script>

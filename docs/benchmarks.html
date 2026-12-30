@@ -1,53 +1,215 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html data-theme="light" lang="en">
 <head>
+<script data-spark-theme>(function(){try{var m=localStorage.getItem("theme-mode")||'system';var d=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute("data-theme",d?'dark':'light');}catch(e){document.documentElement.setAttribute("data-theme",'dark');}})();</script>
+<link rel="preload" as="fetch" crossorigin="" href="/spark-ssr-rust/components/sidebar.html">
+<link rel="preload" as="fetch" crossorigin="" href="/spark-ssr-rust/components/footer.html">
+
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Reproducible Spark SSR Rust and Bun benchmark results.">
   <title>Performance benchmarks | Spark SSR Rust</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
-  <script src="theme.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="style.css">
+<style data-spark-cloak="">[import]:not([data-spark-ready]),[data-spark-cloak]:not([data-spark-ready]){visibility:hidden!important}</style><style data-spark-cloak="">[import]:not([data-spark-ready]),[data-spark-cloak]:not([data-spark-ready]){visibility:hidden!important}</style><style data-spark="footer">[name="footer"] .footer {
+    border-top: 1px solid var(--border);
+    margin: 40px 56px 0;
+    padding: 26px 0 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  [name="footer"] .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  [name="footer"] .brand { font-weight: 800; color: var(--text); letter-spacing: .03em; }
+  [name="footer"] a { color: var(--muted); }
+  [name="footer"] a:hover { color: var(--spark-ink); }
+  [name="footer"] .github { color: var(--text); font-weight: 600; }
+  [name="footer"] .separator { color: var(--border-strong); }
+  [name="footer"] .grow { flex: 1; }
+  [name="footer"] .tag { font-size: 11.5px; color: var(--muted); }
+  @media (max-width: 860px) {
+    [name="footer"] .footer { margin: 32px 22px 0; }
+    [name="footer"] .grow { display: none; }
+  }</style><style data-spark="sidebar">[name="sidebar"] .sidebar {
+    position: fixed; top: 0; left: 0; width: var(--sidebar-w); height: 100vh;
+    background: var(--surface); border-right: 1px solid var(--border); z-index: 100;
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  }
+  [name="sidebar"] .logo {
+
+    --logo-glow: rgba(255, 210, 74, .8);
+    --logo-ring: rgba(255, 210, 74, .28);
+
+    --logo-bolt: #9a6a00;
+    width: 44px; height: 44px; border-radius: 50%; border: 0; margin: 14px; flex-shrink: 0; cursor: pointer;
+
+    position: relative; z-index: 2;
+    display: grid; place-items: center; font-size: 24px; background: var(--text); color: var(--logo-bolt);
+    box-shadow: 0 0 0 1px var(--logo-ring), 0 0 11px var(--logo-ring);
+    transition: transform .2s, box-shadow .2s; user-select: none;
+  }
+  [data-theme="light"] [name="sidebar"] .logo {
+
+    --logo-bolt: var(--spark);
+    --logo-glow: rgba(154, 106, 0, .65);
+    --logo-ring: rgba(154, 106, 0, .35);
+  }
+  [name="sidebar"] .logo:hover { box-shadow: 0 0 0 1px var(--logo-glow), 0 0 22px var(--logo-glow); }
+  [name="sidebar"] .logo:active { transform: scale(.88); }
+  [name="sidebar"] .bolt { display: block; text-shadow: 0 0 8px var(--logo-glow); }
+
+  [name="sidebar"] .flick-a .bolt { animation: sparkBoltA 1.05s ease-in-out 1; }
+  [name="sidebar"] .flick-b .bolt { animation: sparkBoltB 1.05s ease-in-out .35s 1; }
+  @keyframes sparkBoltA {
+    0% { opacity: .25; text-shadow: none; } 10% { opacity: 1; } 14% { opacity: .4; }
+    20% { opacity: 1; text-shadow: 0 0 26px var(--logo-glow); } 30% { opacity: .7; }
+    38% { opacity: 1; text-shadow: 0 0 12px var(--logo-glow); } 100% { opacity: 1; text-shadow: 0 0 8px var(--logo-glow); }
+  }
+  @keyframes sparkBoltB {
+    0% { opacity: .25; text-shadow: none; } 10% { opacity: 1; } 14% { opacity: .4; }
+    20% { opacity: 1; text-shadow: 0 0 26px var(--logo-glow); } 30% { opacity: .7; }
+    38% { opacity: 1; text-shadow: 0 0 12px var(--logo-glow); } 100% { opacity: 1; text-shadow: 0 0 8px var(--logo-glow); }
+  }
+  @media (prefers-reduced-motion: reduce) { [name="sidebar"] .flick-a .bolt, [name="sidebar"] .flick-b .bolt { animation: none; } }
+
+  [name="sidebar"] .rail { display: flex; align-items: center; pointer-events: none; }
+
+  [name="sidebar"] .nav { list-style: none; margin: 0; padding: 0; display: flex; gap: 44px; align-items: center; transform: rotate(90deg); pointer-events: none; }
+  [name="sidebar"] .nav a { pointer-events: auto; }
+
+  @media (max-height: 860px) { [name="sidebar"] .nav { gap: 26px; } }
+  @media (max-height: 700px) { [name="sidebar"] .nav { gap: 14px; } }
+  [name="sidebar"] .nav li { margin: 0; }
+  [name="sidebar"] .nav a { color: var(--muted-nav); white-space: nowrap; }
+  [name="sidebar"] .nav a:hover { color: var(--text); }
+  [name="sidebar"] .nav a[aria-current="page"] { color: var(--text); font-weight: 700; }
+  [name="sidebar"] .foot { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 0; }
+  [name="sidebar"] .gh { color: var(--muted-nav); display: inline-flex; }
+  [name="sidebar"] .gh:hover { color: var(--text); }
+  [name="sidebar"] .mark { font-size: 15px; font-weight: 800; letter-spacing: .04em; }
+  [name="sidebar"] .yr { font-size: 11px; font-weight: 300; color: var(--muted-nav); }
+
+  [name="sidebar"] .hamburger {
+    display: none; flex-direction: column; gap: 5px; background: none; border: none;
+    cursor: pointer; padding: 10px; align-items: center; justify-content: center;
+  }
+  [name="sidebar"] .hamburger span { display: block; width: 24px; height: 2px; background: var(--text); border-radius: 1px; }
+  [name="sidebar"] .drawer { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 200; }
+  [name="sidebar"] .drawer-inner {
+    position: absolute; inset: 0; background: var(--bg); overflow-y: auto;
+    display: flex; flex-direction: column; padding: 16px 24px 28px;
+  }
+  [name="sidebar"] .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  [name="sidebar"] .drawer-head .logo { margin: 0; }
+  [name="sidebar"] .close { background: none; border: none; color: var(--text); font-size: 34px; line-height: 1; cursor: pointer; padding: 4px 8px; }
+  [name="sidebar"] .drawer-nav { transform: none; flex-direction: column; align-items: flex-start; gap: 22px; padding: 24px 4px; }
+  [name="sidebar"] .drawer-nav a { font-size: 22px; font-weight: 600; }
+  [name="sidebar"] .drawer-nav a[aria-current="page"] { color: var(--text); font-weight: 700; }
+  [name="sidebar"] .drawer-inner { animation: drawer-in .18s ease-out; }
+  @keyframes drawer-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { [name="sidebar"] .drawer-inner { animation: none; } }
+  [name="sidebar"] .drawer-foot {
+    margin-top: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+    border-top: 1px solid var(--border); padding-top: 18px; text-align: right;
+  }
+
+  @media (max-width: 860px) {
+    [name="sidebar"] .sidebar {
+      position: sticky; top: 0; width: 100%; height: auto; flex-direction: row;
+      justify-content: space-between; border-right: none; border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+    }
+    [name="sidebar"] .desktop-only { display: none; }
+    [name="sidebar"] .hamburger { display: flex; }
+    [name="sidebar"] .drawer { display: block; }
+    [name="sidebar"] .logo { width: 38px; height: 38px; font-size: 19px; margin: 9px 0; }
+  }</style><link data-spark-font rel="preconnect" href="https://fonts.googleapis.com">
+<link data-spark-font rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link data-spark-font rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap">
+<style data-spark-font>
+@font-face { font-family: "JetBrains Mono Fallback"; src: local("Courier New"); size-adjust: 100%; ascent-override: 102%; descent-override: 24.5%; line-gap-override: 0%; }
+:root { --font-jetbrains-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace; }
+</style>
 </head>
 <body>
-  <header class="sidebar">
-    <button class="logo" type="button" data-theme-toggle title="Toggle theme" aria-label="Toggle theme">⚡</button>
-    <a class="mobile-brand" href="index.html">Spark SSR Rust</a>
-    <nav class="rail" aria-label="Main navigation">
-      <a href="index.html">Home</a>
-      <a href="guide.html">Guide</a>
-      <a href="reference.html">Reference</a>
-      <a href="benchmarks.html" aria-current="page">Benchmarks</a>
-    </nav>
-    <div class="rail-foot">
-      <a href="https://github.com/wilkinnovo/spark-ssr-rust" aria-label="GitHub">GitHub ↗</a>
-      <span class="mark">⚡</span>
-      <span>Rust SSR</span>
+  <div import="components/sidebar.html" data-spark-ready="" class="nav-host" name="sidebar"><aside class="sidebar">
+  <button class="logo flick-b" type="button" :class="'logo ' + (sparkSeq % 2 ? 'flick-a' : 'flick-b')" title="Toggle theme" aria-label="Toggle theme"><span class="bolt">⚡</span></button>
+
+  <!-- desktop rail -->
+  <nav class="rail desktop-only" aria-label="Main navigation">
+    <ul class="nav">
+      <li><a href="/spark-ssr-rust/">Home</a></li>
+      <li><a href="/spark-ssr-rust/guide">Guide</a></li>
+      <li><a href="/spark-ssr-rust/reference">Reference</a></li>
+      <li><a href="/spark-ssr-rust/benchmarks" aria-current="page">Benchmarks</a></li>
+      <li><a href="https://spark-html.dev/">Spark HTML ↗</a></li>
+    </ul>
+  </nav>
+  <div class="foot desktop-only">
+    <a class="gh" href="https://github.com/wilkinnovo/spark-ssr-rust" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.575.106.785-.25.785-.555 0-.274-.01-1-.015-1.965-3.196.695-3.87-1.54-3.87-1.54-.523-1.33-1.276-1.684-1.276-1.684-1.043-.713.08-.699.08-.699 1.153.081 1.76 1.184 1.76 1.184 1.026 1.758 2.69 1.25 3.346.956.104-.743.402-1.25.73-1.538-2.552-.29-5.236-1.276-5.236-5.68 0-1.255.448-2.28 1.183-3.084-.118-.29-.513-1.46.113-3.043 0 0 .965-.309 3.163 1.178a11 11 0 0 1 5.76 0c2.197-1.487 3.16-1.178 3.16-1.178.628 1.583.233 2.753.115 3.043.737.804 1.182 1.829 1.182 3.084 0 4.415-2.688 5.387-5.248 5.671.413.356.78 1.057.78 2.13 0 1.538-.014 2.778-.014 3.156 0 .308.207.667.79.554A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z" /></svg>
+    </a>
+    <span class="mark">⚡</span>
+    <span class="yr">© 2026</span>
+  </div>
+
+  <!-- mobile hamburger -->
+  <button class="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
+
+  <!-- mobile drawer -->
+  <div hidden id="mobile-menu" class="drawer" :hidden="!menuOpen">
+    <div class="drawer-inner" role="dialog" aria-modal="true" aria-label="Main navigation">
+      <div class="drawer-head">
+        <button class="logo flick-b" type="button" :class="'logo ' + (sparkSeq % 2 ? 'flick-a' : 'flick-b')" title="Toggle theme" aria-label="Toggle theme"><span class="bolt">⚡</span></button>
+        <button class="close" aria-label="Close">×</button>
+      </div>
+      <nav aria-label="Mobile navigation"><ul class="nav drawer-nav">
+        <li><a href="/spark-ssr-rust/">Home</a></li>
+      <li><a href="/spark-ssr-rust/guide">Guide</a></li>
+      <li><a href="/spark-ssr-rust/reference">Reference</a></li>
+      <li><a href="/spark-ssr-rust/benchmarks" aria-current="page">Benchmarks</a></li>
+      <li><a href="https://spark-html.dev/">Spark HTML ↗</a></li>
+      </ul></nav>
+      <div class="drawer-foot">
+        <a class="gh" href="https://github.com/wilkinnovo/spark-ssr-rust" target="_blank" rel="noopener" aria-label="GitHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.575.106.785-.25.785-.555 0-.274-.01-1-.015-1.965-3.196.695-3.87-1.54-3.87-1.54-.523-1.33-1.276-1.684-1.276-1.684-1.043-.713.08-.699.08-.699 1.153.081 1.76 1.184 1.76 1.184 1.026 1.758 2.69 1.25 3.346.956.104-.743.402-1.25.73-1.538-2.552-.29-5.236-1.276-5.236-5.68 0-1.255.448-2.28 1.183-3.084-.118-.29-.513-1.46.113-3.043 0 0 .965-.309 3.163 1.178a11 11 0 0 1 5.76 0c2.197-1.487 3.16-1.178 3.16-1.178.628 1.583.233 2.753.115 3.043.737.804 1.182 1.829 1.182 3.084 0 4.415-2.688 5.387-5.248 5.671.413.356.78 1.057.78 2.13 0 1.538-.014 2.778-.014 3.156 0 .308.207.667.79.554A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z" /></svg>
+        </a>
+        <span class="mark">⚡ SPARK SSR RUST</span>
+        <span class="yr">© 2026</span>
+      </div>
     </div>
-    <details class="mobile-menu">
-      <summary aria-label="Menu"><span></span><span></span><span></span></summary>
-      <nav aria-label="Mobile navigation">
-        <a href="index.html">Home</a>
-        <a href="guide.html">Guide</a>
-        <a href="reference.html">Reference</a>
-        <a href="benchmarks.html" aria-current="page">Benchmarks</a>
-        <a href="https://github.com/wilkinnovo/spark-ssr-rust">GitHub ↗</a>
-      </nav>
-    </details>
-  </header>
-  <main class="document">
+  </div>
+</aside></div>
+  <div class="content">
+    <template route="/">
+      <div import="components/home"></div>
+    </template>
+    <template route="/guide">
+      <div import="components/guide"></div>
+    </template>
+    <template route="/reference">
+      <div import="components/reference"></div>
+    </template>
+    <template route="/benchmarks">
+      <div import="components/benchmarks"></div>
+    </template><div data-spark-route="/benchmarks">
+      <div import="components/benchmarks.html" data-spark-ready="" name="benchmarks"><main spark-ignore="" class="document">
     <aside aria-label="On this page">
-      <strong>On this page</strong>
+      <details class="toc" open>
+        <summary>On this page</summary>
+        <nav aria-label="Page sections">
       <a href="#results">Results</a>
       <a class="sub" href="#memory">Memory</a>
       <a class="sub" href="#sse-fan-out">SSE fan-out</a>
       <a href="#what-changed-in-the-native-engine">What changed in the native engine</a>
       <a href="#reproduce">Reproduce</a>
+        </nav>
+      </details>
     </aside>
     <article>
-<h1>Spark SSR HTML Mode performance benchmark</h1>
+<h1>Benchmarks</h1>
 <p><strong>December 22, 2026</strong> · Native Spark SSR <code>1.8.0-rust.24</code> vs released
 Spark SSR <code>1.8.0</code> on Bun <code>1.4.5</code>.</p>
 <h2 id="results">Results</h2>
@@ -68,10 +230,8 @@ latency is end-to-end loopback time including response bodies.</p>
 </tbody>
 </table>
 <p><strong>206,574</strong> measured HTTP requests, <strong>zero errors</strong> (excludes warm-ups and
-the separate SSE checks). Native uncached SSR is ahead in this workload,
-cached rendering is effectively tied, and Bun still leads the plain JSON
-API by about 15% relative to Bun's rate. Do not extrapolate these results
-to all applications.</p>
+the separate SSE checks). Rust serves uncached HTML faster in this test. Cached HTML is close; the
+Rust JSON API is about 15% slower than Bun. Results apply to this fixture.</p>
 <h3 id="memory">Memory</h3>
 <p>Median peak process RSS (MiB) sampled during the runs:</p>
 <table>
@@ -89,9 +249,8 @@ to all applications.</p>
 <p>At 64 uncached HTML connections the native process used about 70% less peak RSS.
 RSS counts shared memory in each process; initial proportional set size (PSS)
 was about 14 MiB native vs 36 MiB Bun, still about 60% lower for native.
-The native binary is 16,781,944 bytes (about 16 MiB). Bun's runtime/dependency
-installation is not an equivalent single executable artifact, so no
-unfair binary-size ratio is claimed.</p>
+The native executable is about 16 MiB (16,781,944 bytes). There is no
+direct size comparison with the Bun runtime and its installed dependencies.</p>
 <h3 id="sse-fan-out">SSE fan-out</h3>
 <p>A separate round opened 100 and then 500 SSE connections, committed five
 writes with each connection count, and measured the notifications from
@@ -108,11 +267,10 @@ SSE sockets still connected.</p>
 <tr><td>Bun</td><td align="right">500</td><td align="right">2,500/2,500</td><td align="right">7.96 ms</td><td align="right">79.5 MiB</td><td align="right">1,165</td></tr>
 </tbody>
 </table>
-<p>Both delivered every test event. Native serves almost twice as many HTML
-requests under 500 open SSE connections while using less than half the
-process RSS; Bun's direct event fan-out is slightly quicker in this
-short run. SSE delivery measures change notifications, not browser DOM
-patching or a durable multi-node replay log.</p>
+<p>Both delivered every test event. With 500 SSE connections, Rust serves
+almost twice as many HTML requests using less than half the process RSS.
+Bun delivered notifications slightly faster. This measures notifications,
+not browser patching or durable event replay.</p>
 <h2 id="what-changed-in-the-native-engine">What changed in the native engine</h2>
 <ul>
 <li>Unreferenced inline GET SQL bindings no longer run for ordinary rendered
@@ -129,12 +287,11 @@ safe to use the existing markup. HTML and JSON cache snapshots are
 separate. Authenticated requests retain their authorization checks.</li>
 <li>The old native .23 binary measured 1,097 req/s at 64 uncached HTML
 connections on the same fixture, making .24 about 2.06× faster on that
-workload. The initial classic comparison was <strong>invalid as an uncached
-comparison</strong>: its released configuration loader drops the response-cache
+workload. The initial Bun comparison did not measure uncached responses correctly: its released configuration loader drops the response-cache
 setting from spark.json. The final runner passes it explicitly through
 the production serve options and verifies cache behavior with a random
 SQL response probe. The old diagnostic JSON is labeled accordingly and
-must not be quoted as uncached classic performance.</li>
+does not represent uncached Bun performance.</li>
 </ul>
 <h2 id="reproduce">Reproduce</h2>
 <p>The runner is <a href="https://github.com/wilkinnovo/spark-ssr-rust/blob/main/benchmarks/compare.mjs">compare.mjs</a>; final raw results are
@@ -155,40 +312,44 @@ matching API records and rendered row counts. HTML size: 5,013 bytes
 native vs 4,840 bytes classic; API size: 4,515 bytes for both.</li>
 <li>Uncached classic uses explicit <code>serve({config:{responseCache:false}})</code>.
 Native has no result-cache declaration. Warm cache uses classic response
-cache and native <code>cache=&quot;60&quot;</code>. The random-response probe proves each
+cache and native <code>cache="60"</code>. The random-response probe proves each
 engine's cache policy before measurement.</li>
 </ul>
 <p>From the native source checkout (adjust CPU numbers for your machine):</p>
-<pre><code class="language-sh">SPARK_NATIVE_BINARY=&quot;$PWD/target/release/spark-ssr-html-rust&quot; \
-SPARK_BUN_PACKAGE=&quot;/path/to/node_modules/spark-ssr&quot; \
-SPARK_BENCH_SERVER_CPUS=&quot;2,3,8,9&quot; \
+<pre><code class="language-sh">SPARK_NATIVE_BINARY="$PWD/target/release/spark-ssr-html-rust" \
+SPARK_BUN_PACKAGE="/path/to/node_modules/spark-ssr" \
+SPARK_BENCH_SERVER_CPUS="2,3,8,9" \
 SPARK_BENCH_MS=2200 SPARK_BENCH_ROUNDS=3 \
 taskset -c 4,5,10,11 node benchmarks/compare.mjs
 </code></pre>
 <p>The benchmark uses one short representative synthetic dashboard fixture.
-It is not an internet-scale capacity claim, a long-duration soak, a
-PostgreSQL benchmark, a TLS benchmark, or an exact production load
-test. Different queries, assets, middleware, authentication, hardware and
-concurrent writes can change performance. For real projects, measure
-uncached and cached paths separately and choose indexes/freshness policies
-that fit the application.</p>
+It does not measure long-duration load, PostgreSQL, TLS or production
+capacity. Queries, middleware, authentication, hardware and concurrent writes
+can change the result. Test cached and uncached paths separately in your app.</p>
 
       <p><a href="https://github.com/wilkinnovo/spark-ssr-rust/blob/main/benchmarks/README.md">View Markdown source ↗</a></p>
     </article>
-  </main>
-  <footer>
-    <div class="shell footer">
-      <span class="brand">⚡ SPARK SSR RUST</span>
-      <span class="separator">·</span>
-      <a href="https://www.npmjs.com/package/spark-ssr-rust">spark-ssr-rust</a>
-      <span class="separator">·</span>
-      <a href="https://www.npmjs.com/package/create-spark-ssr-rust-app">create</a>
-      <span class="separator">·</span>
-      <a href="https://spark-html.dev">Spark HTML</a>
-      <span class="separator">·</span>
-      <a href="https://github.com/wilkinnovo/spark-ssr-rust">GitHub ↗</a>
-      <span class="license">MIT</span>
+  </main></div>
     </div>
-  </footer>
+    <div import="components/footer.html" data-spark-ready="" name="footer"><footer class="footer">
+  <div class="row">
+    <span class="brand">⚡ SPARK SSR RUST</span>
+    <span class="separator">·</span>
+    <a href="https://www.npmjs.com/package/spark-ssr-rust">spark-ssr-rust</a>
+    <span class="separator">·</span>
+    <a href="https://www.npmjs.com/package/create-spark-ssr-rust-app">create</a>
+    <span class="separator">·</span>
+    <a href="https://spark-html.dev/">Spark HTML</a>
+    <span class="grow"></span>
+    <a class="github" href="https://github.com/wilkinnovo/spark-ssr-rust">GitHub</a>
+  </div>
+  <div class="row">
+    <span class="tag">HTML that reacts. Built for humans.</span>
+    <span class="grow"></span>
+    <span class="tag">MIT · this site is built with Spark HTML</span>
+  </div>
+</footer></div>
+  </div>
+  <script type="module" src="/spark-ssr-rust/assets/main-2n94bb3n.js"></script>
 </body>
 </html>

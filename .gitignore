@@ -13,3 +13,7 @@
 /.spark/
 /dist-html/
 /dist-spark-ssr/
+
+/website/node_modules/
+/website/dist/
+/website/vercel.json

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://wilkinnovo.github.io/spark-ssr-rust/sitemap.xml

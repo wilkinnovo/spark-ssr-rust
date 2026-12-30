@@ -1,0 +1,43 @@
+<footer class="footer">
+  <div class="row">
+    <span class="brand">⚡ SPARK SSR RUST</span>
+    <span class="separator">·</span>
+    <a href="https://www.npmjs.com/package/spark-ssr-rust">spark-ssr-rust</a>
+    <span class="separator">·</span>
+    <a href="https://www.npmjs.com/package/create-spark-ssr-rust-app">create</a>
+    <span class="separator">·</span>
+    <a href="https://spark-html.dev/">Spark HTML</a>
+    <span class="grow"></span>
+    <a class="github" href="https://github.com/wilkinnovo/spark-ssr-rust">GitHub</a>
+  </div>
+  <div class="row">
+    <span class="tag">HTML that reacts. Built for humans.</span>
+    <span class="grow"></span>
+    <span class="tag">MIT · this site is built with Spark HTML</span>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--border);
+    margin: 40px 56px 0;
+    padding: 26px 0 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .brand { font-weight: 800; color: var(--text); letter-spacing: .03em; }
+  a { color: var(--muted); }
+  a:hover { color: var(--spark-ink); }
+  .github { color: var(--text); font-weight: 600; }
+  .separator { color: var(--border-strong); }
+  .grow { flex: 1; }
+  .tag { font-size: 11.5px; color: var(--muted); }
+  @media (max-width: 860px) {
+    .footer { margin: 32px 22px 0; }
+    .grow { display: none; }
+  }
+</style>

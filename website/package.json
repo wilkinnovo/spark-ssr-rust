@@ -1,0 +1,22 @@
+{
+  "name": "spark-ssr-rust-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "spark dev",
+    "build": "spark build",
+    "preview": "spark preview",
+    "publish:docs": "bun run build && bun scripts/publish.mjs"
+  },
+  "dependencies": {
+    "spark-html": "1.10.4",
+    "spark-html-router": "1.0.0",
+    "spark-html-theme": "1.0.0",
+    "spark-html-head": "1.0.0"
+  },
+  "devDependencies": {
+    "spark-html-bun": "1.2.0",
+    "spark-html-font": "1.0.0",
+    "spark-prerender": "1.0.1"
+  }
+}

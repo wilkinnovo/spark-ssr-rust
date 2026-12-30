@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Native Rust server rendering for HTML and SQL applications.">
+  <title>Spark SSR Rust</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="nav-host" import="components/sidebar"></div>
+  <div class="content">
+    <template route="/">
+      <div import="components/home"></div>
+    </template>
+    <template route="/guide">
+      <div import="components/guide"></div>
+    </template>
+    <template route="/reference">
+      <div import="components/reference"></div>
+    </template>
+    <template route="/benchmarks">
+      <div import="components/benchmarks"></div>
+    </template>
+    <div import="components/footer"></div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

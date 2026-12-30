@@ -1,105 +1,256 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html data-theme="light" lang="en">
 <head>
+<script data-spark-theme>(function(){try{var m=localStorage.getItem("theme-mode")||'system';var d=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute("data-theme",d?'dark':'light');}catch(e){document.documentElement.setAttribute("data-theme",'dark');}})();</script>
+<link rel="preload" as="fetch" crossorigin="" href="/spark-ssr-rust/components/sidebar.html">
+<link rel="preload" as="fetch" crossorigin="" href="/spark-ssr-rust/components/footer.html">
+
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Native Rust server rendering for HTML and SQL applications.">
   <title>Spark SSR Rust</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
-  <script src="theme.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="style.css">
+<style data-spark-cloak="">[import]:not([data-spark-ready]),[data-spark-cloak]:not([data-spark-ready]){visibility:hidden!important}</style><style data-spark-cloak="">[import]:not([data-spark-ready]),[data-spark-cloak]:not([data-spark-ready]){visibility:hidden!important}</style><style data-spark="sidebar">[name="sidebar"] .sidebar {
+    position: fixed; top: 0; left: 0; width: var(--sidebar-w); height: 100vh;
+    background: var(--surface); border-right: 1px solid var(--border); z-index: 100;
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  }
+  [name="sidebar"] .logo {
+
+    --logo-glow: rgba(255, 210, 74, .8);
+    --logo-ring: rgba(255, 210, 74, .28);
+
+    --logo-bolt: #9a6a00;
+    width: 44px; height: 44px; border-radius: 50%; border: 0; margin: 14px; flex-shrink: 0; cursor: pointer;
+
+    position: relative; z-index: 2;
+    display: grid; place-items: center; font-size: 24px; background: var(--text); color: var(--logo-bolt);
+    box-shadow: 0 0 0 1px var(--logo-ring), 0 0 11px var(--logo-ring);
+    transition: transform .2s, box-shadow .2s; user-select: none;
+  }
+  [data-theme="light"] [name="sidebar"] .logo {
+
+    --logo-bolt: var(--spark);
+    --logo-glow: rgba(154, 106, 0, .65);
+    --logo-ring: rgba(154, 106, 0, .35);
+  }
+  [name="sidebar"] .logo:hover { box-shadow: 0 0 0 1px var(--logo-glow), 0 0 22px var(--logo-glow); }
+  [name="sidebar"] .logo:active { transform: scale(.88); }
+  [name="sidebar"] .bolt { display: block; text-shadow: 0 0 8px var(--logo-glow); }
+
+  [name="sidebar"] .flick-a .bolt { animation: sparkBoltA 1.05s ease-in-out 1; }
+  [name="sidebar"] .flick-b .bolt { animation: sparkBoltB 1.05s ease-in-out .35s 1; }
+  @keyframes sparkBoltA {
+    0% { opacity: .25; text-shadow: none; } 10% { opacity: 1; } 14% { opacity: .4; }
+    20% { opacity: 1; text-shadow: 0 0 26px var(--logo-glow); } 30% { opacity: .7; }
+    38% { opacity: 1; text-shadow: 0 0 12px var(--logo-glow); } 100% { opacity: 1; text-shadow: 0 0 8px var(--logo-glow); }
+  }
+  @keyframes sparkBoltB {
+    0% { opacity: .25; text-shadow: none; } 10% { opacity: 1; } 14% { opacity: .4; }
+    20% { opacity: 1; text-shadow: 0 0 26px var(--logo-glow); } 30% { opacity: .7; }
+    38% { opacity: 1; text-shadow: 0 0 12px var(--logo-glow); } 100% { opacity: 1; text-shadow: 0 0 8px var(--logo-glow); }
+  }
+  @media (prefers-reduced-motion: reduce) { [name="sidebar"] .flick-a .bolt, [name="sidebar"] .flick-b .bolt { animation: none; } }
+
+  [name="sidebar"] .rail { display: flex; align-items: center; pointer-events: none; }
+
+  [name="sidebar"] .nav { list-style: none; margin: 0; padding: 0; display: flex; gap: 44px; align-items: center; transform: rotate(90deg); pointer-events: none; }
+  [name="sidebar"] .nav a { pointer-events: auto; }
+
+  @media (max-height: 860px) { [name="sidebar"] .nav { gap: 26px; } }
+  @media (max-height: 700px) { [name="sidebar"] .nav { gap: 14px; } }
+  [name="sidebar"] .nav li { margin: 0; }
+  [name="sidebar"] .nav a { color: var(--muted-nav); white-space: nowrap; }
+  [name="sidebar"] .nav a:hover { color: var(--text); }
+  [name="sidebar"] .nav a[aria-current="page"] { color: var(--text); font-weight: 700; }
+  [name="sidebar"] .foot { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 0; }
+  [name="sidebar"] .gh { color: var(--muted-nav); display: inline-flex; }
+  [name="sidebar"] .gh:hover { color: var(--text); }
+  [name="sidebar"] .mark { font-size: 15px; font-weight: 800; letter-spacing: .04em; }
+  [name="sidebar"] .yr { font-size: 11px; font-weight: 300; color: var(--muted-nav); }
+
+  [name="sidebar"] .hamburger {
+    display: none; flex-direction: column; gap: 5px; background: none; border: none;
+    cursor: pointer; padding: 10px; align-items: center; justify-content: center;
+  }
+  [name="sidebar"] .hamburger span { display: block; width: 24px; height: 2px; background: var(--text); border-radius: 1px; }
+  [name="sidebar"] .drawer { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 200; }
+  [name="sidebar"] .drawer-inner {
+    position: absolute; inset: 0; background: var(--bg); overflow-y: auto;
+    display: flex; flex-direction: column; padding: 16px 24px 28px;
+  }
+  [name="sidebar"] .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  [name="sidebar"] .drawer-head .logo { margin: 0; }
+  [name="sidebar"] .close { background: none; border: none; color: var(--text); font-size: 34px; line-height: 1; cursor: pointer; padding: 4px 8px; }
+  [name="sidebar"] .drawer-nav { transform: none; flex-direction: column; align-items: flex-start; gap: 22px; padding: 24px 4px; }
+  [name="sidebar"] .drawer-nav a { font-size: 22px; font-weight: 600; }
+  [name="sidebar"] .drawer-nav a[aria-current="page"] { color: var(--text); font-weight: 700; }
+  [name="sidebar"] .drawer-inner { animation: drawer-in .18s ease-out; }
+  @keyframes drawer-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { [name="sidebar"] .drawer-inner { animation: none; } }
+  [name="sidebar"] .drawer-foot {
+    margin-top: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+    border-top: 1px solid var(--border); padding-top: 18px; text-align: right;
+  }
+
+  @media (max-width: 860px) {
+    [name="sidebar"] .sidebar {
+      position: sticky; top: 0; width: 100%; height: auto; flex-direction: row;
+      justify-content: space-between; border-right: none; border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+    }
+    [name="sidebar"] .desktop-only { display: none; }
+    [name="sidebar"] .hamburger { display: flex; }
+    [name="sidebar"] .drawer { display: block; }
+    [name="sidebar"] .logo { width: 38px; height: 38px; font-size: 19px; margin: 9px 0; }
+  }</style><style data-spark="footer">[name="footer"] .footer {
+    border-top: 1px solid var(--border);
+    margin: 40px 56px 0;
+    padding: 26px 0 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  [name="footer"] .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  [name="footer"] .brand { font-weight: 800; color: var(--text); letter-spacing: .03em; }
+  [name="footer"] a { color: var(--muted); }
+  [name="footer"] a:hover { color: var(--spark-ink); }
+  [name="footer"] .github { color: var(--text); font-weight: 600; }
+  [name="footer"] .separator { color: var(--border-strong); }
+  [name="footer"] .grow { flex: 1; }
+  [name="footer"] .tag { font-size: 11.5px; color: var(--muted); }
+  @media (max-width: 860px) {
+    [name="footer"] .footer { margin: 32px 22px 0; }
+    [name="footer"] .grow { display: none; }
+  }</style><link data-spark-font rel="preconnect" href="https://fonts.googleapis.com">
+<link data-spark-font rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link data-spark-font rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap">
+<style data-spark-font>
+@font-face { font-family: "JetBrains Mono Fallback"; src: local("Courier New"); size-adjust: 100%; ascent-override: 102%; descent-override: 24.5%; line-gap-override: 0%; }
+:root { --font-jetbrains-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace; }
+</style>
 </head>
 <body>
-  <header class="sidebar">
-    <button class="logo" type="button" data-theme-toggle title="Toggle theme" aria-label="Toggle theme">⚡</button>
-    <a class="mobile-brand" href="index.html">Spark SSR Rust</a>
-    <nav class="rail" aria-label="Main navigation">
-      <a href="index.html" aria-current="page">Home</a>
-      <a href="guide.html">Guide</a>
-      <a href="reference.html">Reference</a>
-      <a href="benchmarks.html">Benchmarks</a>
-    </nav>
-    <div class="rail-foot">
-      <a href="https://github.com/wilkinnovo/spark-ssr-rust" aria-label="GitHub">GitHub ↗</a>
-      <span class="mark">⚡</span>
-      <span>Rust SSR</span>
-    </div>
-    <details class="mobile-menu">
-      <summary aria-label="Menu"><span></span><span></span><span></span></summary>
-      <nav aria-label="Mobile navigation">
-        <a href="index.html" aria-current="page">Home</a>
-        <a href="guide.html">Guide</a>
-        <a href="reference.html">Reference</a>
-        <a href="benchmarks.html">Benchmarks</a>
-        <a href="https://github.com/wilkinnovo/spark-ssr-rust">GitHub ↗</a>
-      </nav>
-    </details>
-  </header>
+  <div import="components/sidebar.html" data-spark-ready="" class="nav-host" name="sidebar"><aside class="sidebar">
+  <button class="logo flick-b" type="button" :class="'logo ' + (sparkSeq % 2 ? 'flick-a' : 'flick-b')" title="Toggle theme" aria-label="Toggle theme"><span class="bolt">⚡</span></button>
 
-  <main class="shell">
+  <!-- desktop rail -->
+  <nav class="rail desktop-only" aria-label="Main navigation">
+    <ul class="nav">
+      <li><a href="/spark-ssr-rust/" aria-current="page">Home</a></li>
+      <li><a href="/spark-ssr-rust/guide">Guide</a></li>
+      <li><a href="/spark-ssr-rust/reference">Reference</a></li>
+      <li><a href="/spark-ssr-rust/benchmarks">Benchmarks</a></li>
+      <li><a href="https://spark-html.dev/">Spark HTML ↗</a></li>
+    </ul>
+  </nav>
+  <div class="foot desktop-only">
+    <a class="gh" href="https://github.com/wilkinnovo/spark-ssr-rust" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.575.106.785-.25.785-.555 0-.274-.01-1-.015-1.965-3.196.695-3.87-1.54-3.87-1.54-.523-1.33-1.276-1.684-1.276-1.684-1.043-.713.08-.699.08-.699 1.153.081 1.76 1.184 1.76 1.184 1.026 1.758 2.69 1.25 3.346.956.104-.743.402-1.25.73-1.538-2.552-.29-5.236-1.276-5.236-5.68 0-1.255.448-2.28 1.183-3.084-.118-.29-.513-1.46.113-3.043 0 0 .965-.309 3.163 1.178a11 11 0 0 1 5.76 0c2.197-1.487 3.16-1.178 3.16-1.178.628 1.583.233 2.753.115 3.043.737.804 1.182 1.829 1.182 3.084 0 4.415-2.688 5.387-5.248 5.671.413.356.78 1.057.78 2.13 0 1.538-.014 2.778-.014 3.156 0 .308.207.667.79.554A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z" /></svg>
+    </a>
+    <span class="mark">⚡</span>
+    <span class="yr">© 2026</span>
+  </div>
+
+  <!-- mobile hamburger -->
+  <button class="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
+
+  <!-- mobile drawer -->
+  <div hidden id="mobile-menu" class="drawer" :hidden="!menuOpen">
+    <div class="drawer-inner" role="dialog" aria-modal="true" aria-label="Main navigation">
+      <div class="drawer-head">
+        <button class="logo flick-b" type="button" :class="'logo ' + (sparkSeq % 2 ? 'flick-a' : 'flick-b')" title="Toggle theme" aria-label="Toggle theme"><span class="bolt">⚡</span></button>
+        <button class="close" aria-label="Close">×</button>
+      </div>
+      <nav aria-label="Mobile navigation"><ul class="nav drawer-nav">
+        <li><a href="/spark-ssr-rust/" aria-current="page">Home</a></li>
+      <li><a href="/spark-ssr-rust/guide">Guide</a></li>
+      <li><a href="/spark-ssr-rust/reference">Reference</a></li>
+      <li><a href="/spark-ssr-rust/benchmarks">Benchmarks</a></li>
+      <li><a href="https://spark-html.dev/">Spark HTML ↗</a></li>
+      </ul></nav>
+      <div class="drawer-foot">
+        <a class="gh" href="https://github.com/wilkinnovo/spark-ssr-rust" target="_blank" rel="noopener" aria-label="GitHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.575.106.785-.25.785-.555 0-.274-.01-1-.015-1.965-3.196.695-3.87-1.54-3.87-1.54-.523-1.33-1.276-1.684-1.276-1.684-1.043-.713.08-.699.08-.699 1.153.081 1.76 1.184 1.76 1.184 1.026 1.758 2.69 1.25 3.346.956.104-.743.402-1.25.73-1.538-2.552-.29-5.236-1.276-5.236-5.68 0-1.255.448-2.28 1.183-3.084-.118-.29-.513-1.46.113-3.043 0 0 .965-.309 3.163 1.178a11 11 0 0 1 5.76 0c2.197-1.487 3.16-1.178 3.16-1.178.628 1.583.233 2.753.115 3.043.737.804 1.182 1.829 1.182 3.084 0 4.415-2.688 5.387-5.248 5.671.413.356.78 1.057.78 2.13 0 1.538-.014 2.778-.014 3.156 0 .308.207.667.79.554A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z" /></svg>
+        </a>
+        <span class="mark">⚡ SPARK SSR RUST</span>
+        <span class="yr">© 2026</span>
+      </div>
+    </div>
+  </div>
+</aside></div>
+  <div class="content">
+    <template route="/">
+      <div import="components/home"></div>
+    </template><div data-spark-route="/">
+      <div import="components/home.html" data-spark-ready="" name="home"><main spark-ignore="" class="shell">
     <section class="hero">
       <div>
         <p class="eyebrow">Spark SSR Rust · Beta</p>
         <h1>Build with <em>HTML.</em><br><span class="subtitle">Run on Rust.</span></h1>
-        <p class="lede">Write HTML and SQL. The server renders pages, handles forms, runs database jobs and sends live updates. No application JavaScript is required.</p>
+        <p class="lede">Write pages in HTML and queries in SQL. Spark renders them on a native Rust server. It handles forms, database jobs and live updates without application JavaScript.</p>
         <div class="buttons">
-          <a class="button primary" href="guide.html">Read the guide</a>
+          <a class="button primary" href="#install">Get started</a>
           <a class="button" href="https://github.com/wilkinnovo/spark-ssr-rust">Source on GitHub</a>
         </div>
         <div class="stats">
-          <span class="pill green">Linux x64 beta</span>
+          <span class="pill green">Linux x64</span>
           <span class="pill">MIT</span>
           <span class="pill">Native executable</span>
         </div>
       </div>
       <div class="card code-card">
         <div class="code-label">pages/index.html</div>
-        <pre><code>&lt;h1&gt;Books&lt;/h1&gt;
+        <pre><code class="language-html">&lt;h1&gt;Books&lt;/h1&gt;
 
-&lt;template each=<span class="keyword">"book in books"</span>&gt;
+&lt;template each="book in books"&gt;
   &lt;p&gt;{book.title}&lt;/p&gt;
 &lt;/template&gt;
 
 &lt;spark-ssr&gt;
-  books = <span class="keyword">SELECT</span> title
-          <span class="keyword">FROM</span> books
-          <span class="keyword">ORDER BY</span> title
+  books = SELECT title
+          FROM books
+          ORDER BY title
 &lt;/spark-ssr&gt;</code></pre>
       </div>
     </section>
 
     <section aria-label="Features" class="cards">
       <div class="card"><h3>HTML components</h3><p>Routes, layouts, imports, slots, loops and conditional templates.</p></div>
-      <div class="card"><h3>SQL backend</h3><p>SQLite or PostgreSQL, prepared queries, forms, APIs and scheduled jobs.</p></div>
-      <div class="card"><h3>Live pages</h3><p>Server-sent events and persistent navigation through Spark's browser runtime.</p></div>
+      <div class="card"><h3>SQL backend</h3><p>SQLite or PostgreSQL, bound queries, forms, JSON APIs and scheduled jobs.</p></div>
+      <div class="card"><h3>Live pages</h3><p>Server-sent events and layout-preserving navigation with Spark's optional browser runtime.</p></div>
     </section>
 
     <section id="install">
       <p class="eyebrow">Get started</p>
       <h2>Create an app</h2>
-      <pre><code>npm create spark-ssr-rust-app@beta my-app
+      <pre><code class="language-sh">npm create spark-ssr-rust-app@beta my-app
 cd my-app
 npm install
 npm run dev</code></pre>
-      <p>For Bun, use <code>bun create spark-ssr-rust-app@beta my-app</code>, then <code>bun install</code> and <code>bun run dev</code>.</p>
+      <p>With Bun:</p>
+      <pre><code class="language-sh">bun create spark-ssr-rust-app@beta my-app
+cd my-app
+bun install
+bun run dev</code></pre>
       <p>Choose the template at the prompt:</p>
       <div class="cards templates">
-        <div class="card"><h3>Demo</h3><p>Blog, SQLite, protected admin, forms and live todos. Generates a local author login.</p></div>
-        <div class="card"><h3>Bare bones</h3><p>One HTML page, a minimal config and no sample data or authentication.</p></div>
+        <div class="card"><h3>Demo</h3><p>A blog, SQLite database, private admin pages and live todos. The terminal prints the initial login.</p></div>
+        <div class="card"><h3>Bare bones</h3><p>One HTML page, a small config file and no sample data or authentication.</p></div>
       </div>
       <p>Skip the choice with <code>--template bare</code>:</p>
-      <pre><code>npm create spark-ssr-rust-app@beta my-app -- --template bare
+      <pre><code class="language-sh">npm create spark-ssr-rust-app@beta my-app -- --template bare
 cd my-app
 npm install
 npm run dev</code></pre>
       <p>Open the address printed by the server.</p>
-      <p><a href="guide.html">Read the guide</a> to learn how the starter is structured and how to build your own pages.</p>
+      <p>Read the <a href="guide">guide</a> to learn how to write pages, queries and forms.</p>
       <details>
         <summary>Start with an empty project</summary>
-        <pre><code>mkdir my-app
+        <pre><code class="language-sh">mkdir my-app
 cd my-app
 npm init -y
 npm install spark-ssr-rust@beta
@@ -107,30 +258,45 @@ mkdir pages
 printf '&lt;h1&gt;Hello, Spark!&lt;/h1&gt;\n' &gt; pages/index.html
 npx spark-ssr-rust dev</code></pre>
       </details>
-      <p>The initial beta targets Linux x64 with glibc and OpenSSL 3. The server runs without Node or Bun after installation.</p>
+      <p>The beta targets Linux x64 with glibc and OpenSSL 3. Once installed, the server runs without Node or Bun.</p>
     </section>
 
     <section id="compatibility">
       <h2>Part of Spark</h2>
-      <p>Spark SSR Rust follows the HTML-first conventions of <a href="https://spark-html.dev">Spark HTML</a>. It is a separate native server, not a replacement for the Bun-based Spark SSR engine.</p>
-      <p class="note">The Rust server supports its own server-data <code>await</code> primitive. It does not implement the client-side promise lifecycle or execute arbitrary application JavaScript.</p>
-      <p>Read the <a href="benchmarks.html">benchmark report</a> for measured results and the limits of the comparison.</p>
+      <p>Spark SSR Rust follows the conventions of <a href="https://spark-html.dev">Spark HTML</a>. It is a separate native server alongside the Bun-based Spark SSR engine.</p>
+      <p class="note">The Rust server supports <code>await</code> for server data, not the client-side JavaScript promise lifecycle. It does not execute arbitrary application JavaScript.</p>
+      <p>Compare the native and Bun servers in the <a href="benchmarks">benchmark report</a>.</p>
     </section>
-  </main>
-
-  <footer>
-    <div class="shell footer">
-      <span class="brand">⚡ SPARK SSR RUST</span>
-      <span class="separator">·</span>
-      <a href="https://www.npmjs.com/package/spark-ssr-rust">spark-ssr-rust</a>
-      <span class="separator">·</span>
-      <a href="https://www.npmjs.com/package/create-spark-ssr-rust-app">create</a>
-      <span class="separator">·</span>
-      <a href="https://spark-html.dev">Spark HTML</a>
-      <span class="separator">·</span>
-      <a href="https://github.com/wilkinnovo/spark-ssr-rust">GitHub ↗</a>
-      <span class="license">MIT</span>
+  </main></div>
     </div>
-  </footer>
+    <template route="/guide">
+      <div import="components/guide"></div>
+    </template>
+    <template route="/reference">
+      <div import="components/reference"></div>
+    </template>
+    <template route="/benchmarks">
+      <div import="components/benchmarks"></div>
+    </template>
+    <div import="components/footer.html" data-spark-ready="" name="footer"><footer class="footer">
+  <div class="row">
+    <span class="brand">⚡ SPARK SSR RUST</span>
+    <span class="separator">·</span>
+    <a href="https://www.npmjs.com/package/spark-ssr-rust">spark-ssr-rust</a>
+    <span class="separator">·</span>
+    <a href="https://www.npmjs.com/package/create-spark-ssr-rust-app">create</a>
+    <span class="separator">·</span>
+    <a href="https://spark-html.dev/">Spark HTML</a>
+    <span class="grow"></span>
+    <a class="github" href="https://github.com/wilkinnovo/spark-ssr-rust">GitHub</a>
+  </div>
+  <div class="row">
+    <span class="tag">HTML that reacts. Built for humans.</span>
+    <span class="grow"></span>
+    <span class="tag">MIT · this site is built with Spark HTML</span>
+  </div>
+</footer></div>
+  </div>
+  <script type="module" src="/spark-ssr-rust/assets/main-2n94bb3n.js"></script>
 </body>
 </html>

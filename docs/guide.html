@@ -1,45 +1,199 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html data-theme="light" lang="en">
 <head>
+<script data-spark-theme>(function(){try{var m=localStorage.getItem("theme-mode")||'system';var d=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute("data-theme",d?'dark':'light');}catch(e){document.documentElement.setAttribute("data-theme",'dark');}})();</script>
+<link rel="preload" as="fetch" crossorigin="" href="/spark-ssr-rust/components/sidebar.html">
+<link rel="preload" as="fetch" crossorigin="" href="/spark-ssr-rust/components/footer.html">
+
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build a full-stack Spark SSR Rust application with HTML, SQL and optional Rust modules.">
   <title>Full HTML Mode guide | Spark SSR Rust</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
-  <script src="theme.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="style.css">
+<style data-spark-cloak="">[import]:not([data-spark-ready]),[data-spark-cloak]:not([data-spark-ready]){visibility:hidden!important}</style><style data-spark-cloak="">[import]:not([data-spark-ready]),[data-spark-cloak]:not([data-spark-ready]){visibility:hidden!important}</style><style data-spark="sidebar">[name="sidebar"] .sidebar {
+    position: fixed; top: 0; left: 0; width: var(--sidebar-w); height: 100vh;
+    background: var(--surface); border-right: 1px solid var(--border); z-index: 100;
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  }
+  [name="sidebar"] .logo {
+
+    --logo-glow: rgba(255, 210, 74, .8);
+    --logo-ring: rgba(255, 210, 74, .28);
+
+    --logo-bolt: #9a6a00;
+    width: 44px; height: 44px; border-radius: 50%; border: 0; margin: 14px; flex-shrink: 0; cursor: pointer;
+
+    position: relative; z-index: 2;
+    display: grid; place-items: center; font-size: 24px; background: var(--text); color: var(--logo-bolt);
+    box-shadow: 0 0 0 1px var(--logo-ring), 0 0 11px var(--logo-ring);
+    transition: transform .2s, box-shadow .2s; user-select: none;
+  }
+  [data-theme="light"] [name="sidebar"] .logo {
+
+    --logo-bolt: var(--spark);
+    --logo-glow: rgba(154, 106, 0, .65);
+    --logo-ring: rgba(154, 106, 0, .35);
+  }
+  [name="sidebar"] .logo:hover { box-shadow: 0 0 0 1px var(--logo-glow), 0 0 22px var(--logo-glow); }
+  [name="sidebar"] .logo:active { transform: scale(.88); }
+  [name="sidebar"] .bolt { display: block; text-shadow: 0 0 8px var(--logo-glow); }
+
+  [name="sidebar"] .flick-a .bolt { animation: sparkBoltA 1.05s ease-in-out 1; }
+  [name="sidebar"] .flick-b .bolt { animation: sparkBoltB 1.05s ease-in-out .35s 1; }
+  @keyframes sparkBoltA {
+    0% { opacity: .25; text-shadow: none; } 10% { opacity: 1; } 14% { opacity: .4; }
+    20% { opacity: 1; text-shadow: 0 0 26px var(--logo-glow); } 30% { opacity: .7; }
+    38% { opacity: 1; text-shadow: 0 0 12px var(--logo-glow); } 100% { opacity: 1; text-shadow: 0 0 8px var(--logo-glow); }
+  }
+  @keyframes sparkBoltB {
+    0% { opacity: .25; text-shadow: none; } 10% { opacity: 1; } 14% { opacity: .4; }
+    20% { opacity: 1; text-shadow: 0 0 26px var(--logo-glow); } 30% { opacity: .7; }
+    38% { opacity: 1; text-shadow: 0 0 12px var(--logo-glow); } 100% { opacity: 1; text-shadow: 0 0 8px var(--logo-glow); }
+  }
+  @media (prefers-reduced-motion: reduce) { [name="sidebar"] .flick-a .bolt, [name="sidebar"] .flick-b .bolt { animation: none; } }
+
+  [name="sidebar"] .rail { display: flex; align-items: center; pointer-events: none; }
+
+  [name="sidebar"] .nav { list-style: none; margin: 0; padding: 0; display: flex; gap: 44px; align-items: center; transform: rotate(90deg); pointer-events: none; }
+  [name="sidebar"] .nav a { pointer-events: auto; }
+
+  @media (max-height: 860px) { [name="sidebar"] .nav { gap: 26px; } }
+  @media (max-height: 700px) { [name="sidebar"] .nav { gap: 14px; } }
+  [name="sidebar"] .nav li { margin: 0; }
+  [name="sidebar"] .nav a { color: var(--muted-nav); white-space: nowrap; }
+  [name="sidebar"] .nav a:hover { color: var(--text); }
+  [name="sidebar"] .nav a[aria-current="page"] { color: var(--text); font-weight: 700; }
+  [name="sidebar"] .foot { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 0; }
+  [name="sidebar"] .gh { color: var(--muted-nav); display: inline-flex; }
+  [name="sidebar"] .gh:hover { color: var(--text); }
+  [name="sidebar"] .mark { font-size: 15px; font-weight: 800; letter-spacing: .04em; }
+  [name="sidebar"] .yr { font-size: 11px; font-weight: 300; color: var(--muted-nav); }
+
+  [name="sidebar"] .hamburger {
+    display: none; flex-direction: column; gap: 5px; background: none; border: none;
+    cursor: pointer; padding: 10px; align-items: center; justify-content: center;
+  }
+  [name="sidebar"] .hamburger span { display: block; width: 24px; height: 2px; background: var(--text); border-radius: 1px; }
+  [name="sidebar"] .drawer { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 200; }
+  [name="sidebar"] .drawer-inner {
+    position: absolute; inset: 0; background: var(--bg); overflow-y: auto;
+    display: flex; flex-direction: column; padding: 16px 24px 28px;
+  }
+  [name="sidebar"] .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  [name="sidebar"] .drawer-head .logo { margin: 0; }
+  [name="sidebar"] .close { background: none; border: none; color: var(--text); font-size: 34px; line-height: 1; cursor: pointer; padding: 4px 8px; }
+  [name="sidebar"] .drawer-nav { transform: none; flex-direction: column; align-items: flex-start; gap: 22px; padding: 24px 4px; }
+  [name="sidebar"] .drawer-nav a { font-size: 22px; font-weight: 600; }
+  [name="sidebar"] .drawer-nav a[aria-current="page"] { color: var(--text); font-weight: 700; }
+  [name="sidebar"] .drawer-inner { animation: drawer-in .18s ease-out; }
+  @keyframes drawer-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { [name="sidebar"] .drawer-inner { animation: none; } }
+  [name="sidebar"] .drawer-foot {
+    margin-top: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+    border-top: 1px solid var(--border); padding-top: 18px; text-align: right;
+  }
+
+  @media (max-width: 860px) {
+    [name="sidebar"] .sidebar {
+      position: sticky; top: 0; width: 100%; height: auto; flex-direction: row;
+      justify-content: space-between; border-right: none; border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+    }
+    [name="sidebar"] .desktop-only { display: none; }
+    [name="sidebar"] .hamburger { display: flex; }
+    [name="sidebar"] .drawer { display: block; }
+    [name="sidebar"] .logo { width: 38px; height: 38px; font-size: 19px; margin: 9px 0; }
+  }</style><style data-spark="footer">[name="footer"] .footer {
+    border-top: 1px solid var(--border);
+    margin: 40px 56px 0;
+    padding: 26px 0 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  [name="footer"] .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  [name="footer"] .brand { font-weight: 800; color: var(--text); letter-spacing: .03em; }
+  [name="footer"] a { color: var(--muted); }
+  [name="footer"] a:hover { color: var(--spark-ink); }
+  [name="footer"] .github { color: var(--text); font-weight: 600; }
+  [name="footer"] .separator { color: var(--border-strong); }
+  [name="footer"] .grow { flex: 1; }
+  [name="footer"] .tag { font-size: 11.5px; color: var(--muted); }
+  @media (max-width: 860px) {
+    [name="footer"] .footer { margin: 32px 22px 0; }
+    [name="footer"] .grow { display: none; }
+  }</style><link data-spark-font rel="preconnect" href="https://fonts.googleapis.com">
+<link data-spark-font rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link data-spark-font rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap">
+<style data-spark-font>
+@font-face { font-family: "JetBrains Mono Fallback"; src: local("Courier New"); size-adjust: 100%; ascent-override: 102%; descent-override: 24.5%; line-gap-override: 0%; }
+:root { --font-jetbrains-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace; }
+</style>
 </head>
 <body>
-  <header class="sidebar">
-    <button class="logo" type="button" data-theme-toggle title="Toggle theme" aria-label="Toggle theme">⚡</button>
-    <a class="mobile-brand" href="index.html">Spark SSR Rust</a>
-    <nav class="rail" aria-label="Main navigation">
-      <a href="index.html">Home</a>
-      <a href="guide.html" aria-current="page">Guide</a>
-      <a href="reference.html">Reference</a>
-      <a href="benchmarks.html">Benchmarks</a>
-    </nav>
-    <div class="rail-foot">
-      <a href="https://github.com/wilkinnovo/spark-ssr-rust" aria-label="GitHub">GitHub ↗</a>
-      <span class="mark">⚡</span>
-      <span>Rust SSR</span>
+  <div import="components/sidebar.html" data-spark-ready="" class="nav-host" name="sidebar"><aside class="sidebar">
+  <button class="logo flick-b" type="button" :class="'logo ' + (sparkSeq % 2 ? 'flick-a' : 'flick-b')" title="Toggle theme" aria-label="Toggle theme"><span class="bolt">⚡</span></button>
+
+  <!-- desktop rail -->
+  <nav class="rail desktop-only" aria-label="Main navigation">
+    <ul class="nav">
+      <li><a href="/spark-ssr-rust/">Home</a></li>
+      <li><a href="/spark-ssr-rust/guide" aria-current="page">Guide</a></li>
+      <li><a href="/spark-ssr-rust/reference">Reference</a></li>
+      <li><a href="/spark-ssr-rust/benchmarks">Benchmarks</a></li>
+      <li><a href="https://spark-html.dev/">Spark HTML ↗</a></li>
+    </ul>
+  </nav>
+  <div class="foot desktop-only">
+    <a class="gh" href="https://github.com/wilkinnovo/spark-ssr-rust" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.575.106.785-.25.785-.555 0-.274-.01-1-.015-1.965-3.196.695-3.87-1.54-3.87-1.54-.523-1.33-1.276-1.684-1.276-1.684-1.043-.713.08-.699.08-.699 1.153.081 1.76 1.184 1.76 1.184 1.026 1.758 2.69 1.25 3.346.956.104-.743.402-1.25.73-1.538-2.552-.29-5.236-1.276-5.236-5.68 0-1.255.448-2.28 1.183-3.084-.118-.29-.513-1.46.113-3.043 0 0 .965-.309 3.163 1.178a11 11 0 0 1 5.76 0c2.197-1.487 3.16-1.178 3.16-1.178.628 1.583.233 2.753.115 3.043.737.804 1.182 1.829 1.182 3.084 0 4.415-2.688 5.387-5.248 5.671.413.356.78 1.057.78 2.13 0 1.538-.014 2.778-.014 3.156 0 .308.207.667.79.554A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z" /></svg>
+    </a>
+    <span class="mark">⚡</span>
+    <span class="yr">© 2026</span>
+  </div>
+
+  <!-- mobile hamburger -->
+  <button class="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
+
+  <!-- mobile drawer -->
+  <div hidden id="mobile-menu" class="drawer" :hidden="!menuOpen">
+    <div class="drawer-inner" role="dialog" aria-modal="true" aria-label="Main navigation">
+      <div class="drawer-head">
+        <button class="logo flick-b" type="button" :class="'logo ' + (sparkSeq % 2 ? 'flick-a' : 'flick-b')" title="Toggle theme" aria-label="Toggle theme"><span class="bolt">⚡</span></button>
+        <button class="close" aria-label="Close">×</button>
+      </div>
+      <nav aria-label="Mobile navigation"><ul class="nav drawer-nav">
+        <li><a href="/spark-ssr-rust/">Home</a></li>
+      <li><a href="/spark-ssr-rust/guide" aria-current="page">Guide</a></li>
+      <li><a href="/spark-ssr-rust/reference">Reference</a></li>
+      <li><a href="/spark-ssr-rust/benchmarks">Benchmarks</a></li>
+      <li><a href="https://spark-html.dev/">Spark HTML ↗</a></li>
+      </ul></nav>
+      <div class="drawer-foot">
+        <a class="gh" href="https://github.com/wilkinnovo/spark-ssr-rust" target="_blank" rel="noopener" aria-label="GitHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.575.106.785-.25.785-.555 0-.274-.01-1-.015-1.965-3.196.695-3.87-1.54-3.87-1.54-.523-1.33-1.276-1.684-1.276-1.684-1.043-.713.08-.699.08-.699 1.153.081 1.76 1.184 1.76 1.184 1.026 1.758 2.69 1.25 3.346.956.104-.743.402-1.25.73-1.538-2.552-.29-5.236-1.276-5.236-5.68 0-1.255.448-2.28 1.183-3.084-.118-.29-.513-1.46.113-3.043 0 0 .965-.309 3.163 1.178a11 11 0 0 1 5.76 0c2.197-1.487 3.16-1.178 3.16-1.178.628 1.583.233 2.753.115 3.043.737.804 1.182 1.829 1.182 3.084 0 4.415-2.688 5.387-5.248 5.671.413.356.78 1.057.78 2.13 0 1.538-.014 2.778-.014 3.156 0 .308.207.667.79.554A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z" /></svg>
+        </a>
+        <span class="mark">⚡ SPARK SSR RUST</span>
+        <span class="yr">© 2026</span>
+      </div>
     </div>
-    <details class="mobile-menu">
-      <summary aria-label="Menu"><span></span><span></span><span></span></summary>
-      <nav aria-label="Mobile navigation">
-        <a href="index.html">Home</a>
-        <a href="guide.html" aria-current="page">Guide</a>
-        <a href="reference.html">Reference</a>
-        <a href="benchmarks.html">Benchmarks</a>
-        <a href="https://github.com/wilkinnovo/spark-ssr-rust">GitHub ↗</a>
-      </nav>
-    </details>
-  </header>
-  <main class="document">
+  </div>
+</aside></div>
+  <div class="content">
+    <template route="/">
+      <div import="components/home"></div>
+    </template>
+    <template route="/guide">
+      <div import="components/guide"></div>
+    </template><div data-spark-route="/guide">
+      <div import="components/guide.html" data-spark-ready="" name="guide"><main spark-ignore="" class="document">
     <aside aria-label="On this page">
-      <strong>On this page</strong>
+      <details class="toc" open>
+        <summary>On this page</summary>
+        <nav aria-label="Page sections">
       <a href="#1-start-a-new-project">1. Start a new project</a>
       <a class="sub" href="#project-structure">Project structure</a>
       <a href="#2-write-your-first-page">2. Write your first page</a>
@@ -66,22 +220,20 @@
       <a class="sub" href="#development-and-deployment">Development and deployment</a>
       <a class="sub" href="#verified-spot-order-flow-for-native-assets">Verified spot order flow for native assets</a>
       <a class="sub" href="#connection-recovery">Connection recovery</a>
+        </nav>
+      </details>
     </aside>
     <article>
-<h1>Spark SSR HTML Mode</h1>
-<p><strong>End-to-end HTML.</strong> Build full-stack applications with ordinary HTML, Spark
-components, SQL, and a native server. Your application does not need a
-JavaScript server, an application-written browser script, or a Rust module.</p>
-<p>Spark's built-in browser runtime is optional. Server-rendered pages,
-links, and forms work without JavaScript. Live updates, persistent
-navigation, interactive themes, and browser APIs use the framework's
-small runtime when enabled. “No application JavaScript” does not mean
-those browser features work with JavaScript disabled.</p>
-<p>This guide describes <strong>spark-ssr-rust 0.1.0-beta.1</strong>, the separate
-native Full HTML Mode beta. The initial binary target is Linux x64
-with glibc. It does not replace the Bun-based Spark SSR package.</p>
+<h1>Full HTML Mode</h1>
+<p>Write your pages and components in HTML, your queries in SQL.
+Spark serves them from a native Rust executable.</p>
+<p>Pages, links and forms work without JavaScript. Spark's optional browser
+runtime adds live updates, persistent navigation, themes and browser APIs.
+You do not need to write application JavaScript or Rust to use them.</p>
+<p>This guide covers <strong>spark-ssr-rust 0.1.0-beta.1</strong> for Linux x64 with
+glibc and OpenSSL 3. It is separate from the Bun-based Spark SSR package.</p>
 <h2 id="1-start-a-new-project">1. Start a new project</h2>
-<p>Use the app generator to create a full demo app or a bare-bones HTML starter.</p>
+<p>Create an app with the generator:</p>
 <pre><code class="language-sh">npm create spark-ssr-rust-app@beta my-app
 cd my-app
 npm install
@@ -98,9 +250,8 @@ bun run dev
 <li><strong>Demo:</strong> a blog, private admin, CRUD forms, SQLite, live todos and a background job.</li>
 <li><strong>Bare bones:</strong> one HTML page, minimal configuration and no sample data or authentication.</li>
 </ul>
-<p>Skip the prompt by specifying the template:</p>
+<p>To skip the prompt, pass <code>--template bare</code> or <code>--template demo</code>:</p>
 <pre><code class="language-sh">npm create spark-ssr-rust-app@beta my-app -- --template bare
-# Or: npm create spark-ssr-rust-app@beta my-app -- --template demo
 </code></pre>
 <p>Open the address shown in the terminal. The default port is 3000;
 use <code>PORT=4100 npm run dev</code> for a different port. The demo generates a
@@ -117,72 +268,71 @@ npm install spark-ssr-rust@beta
 cp -R node_modules/spark-ssr-rust/examples/html-mode-guide/. .
 PORT=4100 npx spark-ssr-rust dev
 </code></pre>
-<p>The bookshelf example is a local teaching app with public writes, not
-a ready-made production auth configuration.</p>
+<p>The bookshelf is a local example with public writes. Add authentication before deploying it publicly.</p>
 <h3 id="project-structure">Project structure</h3>
 <pre><code class="language-text">my-app/
-  pages/             # Pages, routes, layouts
+  pages/             # Routes and layouts
   components/        # Reusable HTML
-  public/            # Styles, images and other static assets
+  public/            # Static assets
   seed/              # Initial data (optional)
   schema.sql         # Explicit tables and indexes (optional)
-  schema/            # Additional idempotent SQL schema files (optional)
-  queries/           # Named SQL reads, writes and request selectors
-  jobs/              # Scheduled or triggered SQL jobs
+  schema/            # Extra SQL schema files
+  queries/           # Named SQL queries
+  jobs/              # SQL jobs
   spark.json         # Runtime configuration
-  package.json       # Core dependency and developer commands
-  dev.db             # SQLite database created at runtime
-  .spark/            # Private runtime state; do not commit
+  package.json       # Dependencies and commands
+  dev.db             # App database
+  .spark/            # Private state; do not commit
 </code></pre>
-<p>Files are not generated when a declaration is added. Developers create the
-SQL files they need, give them meaningful names, and connect them to HTML
-with a declaration. Spark reads and validates them automatically. A small
-query can instead stay directly in the page.</p>
+<p>Create the SQL files you need and reference them in HTML declarations.
+Spark reads and validates them. Short queries can stay in the page.</p>
 <h2 id="2-write-your-first-page">2. Write your first page</h2>
 <p>Try the complete example in <a href="https://github.com/wilkinnovo/spark-ssr-rust/tree/main/examples/html-mode-guide">examples/html-mode-guide</a>.
-From the core checkout:</p>
-<pre><code class="language-sh">PORT=4100 ./target/release/spark-ssr-html-rust start examples/html-mode-guide
+From a source checkout after building the release binary:</p>
+<pre><code class="language-sh">cd examples/html-mode-guide
+PORT=4100 ../../target/release/spark-ssr-html-rust start
 </code></pre>
-<p>The bookshelf example has a read API, native HTML forms, database validation,
-a small component, a detail route, a transaction-bound job, and live updates.</p>
-<p>A minimal page can be as simple as:</p>
+<p>The bookshelf includes a read API, forms, validation, a component,
+a detail route, a transactional job and live updates.</p>
+<p>Start with <code>pages/index.html</code> and a <code>books</code> table
+(see <a href="#4-database-and-queries">Database and queries</a>):</p>
 <pre><code class="language-html">&lt;h1&gt;My bookshelf&lt;/h1&gt;
 
-&lt;template each=&quot;book in books&quot;&gt;
+&lt;template each="book in books"&gt;
   &lt;p&gt;{book.title} by {book.author}&lt;/p&gt;
 &lt;/template&gt;
 
-&lt;template if=&quot;books.length === 0&quot;&gt;
+&lt;template if="books.length === 0"&gt;
   &lt;p&gt;Your shelf is empty.&lt;/p&gt;
 &lt;/template&gt;
 
 &lt;spark-ssr&gt;
-  books = SELECT id, title, author FROM books ORDER BY id
+  books = SELECT title, author FROM books ORDER BY id
 &lt;/spark-ssr&gt;
 </code></pre>
-<p>The <code>&lt;spark-ssr&gt;</code> declaration belongs at the bottom of the HTML. <code>books</code> is the
-name you choose for the result; <code>book</code> is a local name for one element.
+<p>Put <code>&lt;spark-ssr&gt;</code> at the bottom of the page. <code>books</code> names the query result;
+<code>book</code> names the current row.
 SQL results are lists by default. Ending a query with <code>LIMIT 1</code> produces one
 object (or null), rather than a list.</p>
-<p>HTML expressions are pure: scalar comparisons, paths, arithmetic, boolean
-operators, ternaries, and fallback expressions. They do not execute arbitrary
-JavaScript, call functions, or mutate data.</p>
+<p>Template expressions support paths, comparisons, arithmetic, boolean
+operators, ternaries and fallbacks. They cannot call functions or mutate data.</p>
 <h3 id="components">Components</h3>
-<p>Make small, named components instead of large layouts.</p>
+<p>Move repeated markup into a component:</p>
 <pre><code class="language-html">&lt;!-- components/book-row.html --&gt;
 &lt;article&gt;
   &lt;h3&gt;{book.title}&lt;/h3&gt;
   &lt;p&gt;{book.author}&lt;/p&gt;
-  &lt;template if=&quot;book.finished&quot;&gt;Finished&lt;/template&gt;
+  &lt;template if="book.finished"&gt;Finished&lt;/template&gt;
   &lt;template else&gt;To read&lt;/template&gt;
 &lt;/article&gt;
 </code></pre>
-<pre><code class="language-html">&lt;template each=&quot;book in books&quot; key=&quot;book.id&quot;&gt;
-  &lt;div import=&quot;/components/book-row&quot; book=&quot;{book}&quot;&gt;&lt;/div&gt;
+<pre><code class="language-html">&lt;template each="book in books" key="book.id"&gt;
+  &lt;article import="/components/book-row"
+    book="{book}"&gt;&lt;/article&gt;
 &lt;/template&gt;
 </code></pre>
-<p>Props are explicit. Template fields are escaped by default. Dynamic URL
-attributes are safety-checked; don't accept untrusted raw HTML.</p>
+<p>Pass props explicitly. Spark escapes template fields and checks dynamic URLs.
+Do not pass untrusted raw HTML.</p>
 <h2 id="3-pages-routes-and-persistent-navigation">3. Pages, routes, and persistent navigation</h2>
 <p>File names determine routes:</p>
 <table>
@@ -199,72 +349,76 @@ attributes are safety-checked; don't accept untrusted raw HTML.</p>
 <p>Put shared markup in <code>pages/_layout.html</code>. The default slot is where the page
 appears. Use ordinary anchors, not JavaScript click handlers.</p>
 <pre><code class="language-html">&lt;!doctype html&gt;
-&lt;html lang=&quot;en&quot;&gt;
+&lt;html lang="en"&gt;
   &lt;head&gt;
-    &lt;meta charset=&quot;utf-8&quot;&gt;
-    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+    &lt;meta charset="utf-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
     &lt;title&gt;My app&lt;/title&gt;
-    &lt;link rel=&quot;stylesheet&quot; href=&quot;/style.css&quot;&gt;
+    &lt;link rel="stylesheet" href="/style.css"&gt;
   &lt;/head&gt;
   &lt;body&gt;
-    &lt;nav&gt;&lt;a href=&quot;/&quot;&gt;Home&lt;/a&gt;&lt;a href=&quot;/about&quot;&gt;About&lt;/a&gt;&lt;/nav&gt;
+    &lt;nav&gt;
+      &lt;a href="/"&gt;Home&lt;/a&gt;
+      &lt;a href="/about"&gt;About&lt;/a&gt;
+    &lt;/nav&gt;
     &lt;slot navigate&gt;&lt;/slot&gt;
   &lt;/body&gt;
 &lt;/html&gt;
 </code></pre>
-<p><code>navigate</code> opts the shared layout into fast navigation. Spark swaps the
-page content while keeping that layout mounted, including live ticker
-connections and shared UI state. Repeated clicks on the current link
-do not reload or send another request. Adding or clearing a same-page
-anchor stays local, and local sign-in redirects retain the layout when
-the destination uses the same layout. No application script is needed.
-Direct visits, reloads, Back/Forward, and normal HTML navigation remain
-available. Use <code>&lt;slot&gt;&lt;/slot&gt;</code> if you prefer full document navigation.
-To update persistent menu highlights, declare the active state on a link:</p>
+<p><code>navigate</code> keeps the layout mounted while swapping page content.
+Shared state and live connections stay intact. Current-page links and anchor
+changes avoid another request. Back, Forward, reloads and direct links still
+work. Use <code>&lt;slot&gt;&lt;/slot&gt;</code> for full document navigation.</p>
+<p>Declare the active state on persistent menu links:</p>
 <pre><code class="language-html">&lt;a
   data-spark-nav-active
-  :aria-current=&quot;path === '/about' ? 'page' : 'false'&quot;
-  href=&quot;/about&quot;
+  :aria-current="path === '/about' ? 'page' : 'false'"
+  href="/about"
 &gt;About&lt;/a&gt;
 </code></pre>
-<p>Style <code>[aria-current=&quot;page&quot;]</code> in CSS. This declaration is only for the
-highlight; slot navigation already prevents repeated current-link loads.</p>
+<p>Style <code>[aria-current="page"]</code> in CSS. The marker updates the highlight;
+<code>navigate</code> handles navigation itself.</p>
 <p>A detail page binds a route parameter directly:</p>
 <pre><code class="language-html">&lt;h1&gt;{book.title}&lt;/h1&gt;
 &lt;p&gt;{book.author}&lt;/p&gt;
 
 &lt;spark-ssr&gt;
-  book = SELECT id, title, author FROM books WHERE id = :params.id LIMIT 1
+  book = SELECT title, author
+         FROM books
+         WHERE id = :params.id
+         LIMIT 1
 &lt;/spark-ssr&gt;
 </code></pre>
 <p>A missing record for a route-bound single-row query returns a 404.</p>
 <h2 id="4-database-and-queries">4. Database and queries</h2>
-<p>SQLite is the default starter database. The runtime also supports native
-PostgreSQL by selecting <code>&quot;db&quot;: &quot;ENV.DATABASE_URL&quot;</code> and supplying a verified
+<p>SQLite is the default starter database. Use native PostgreSQL by setting <code>"db": "ENV.DATABASE_URL"</code> and supplying a verified
 PostgreSQL connection URL. Remote Postgres requires certificate-verified TLS.
 Check SQLite-only features before moving a project between providers.</p>
 <p>Explicit table definitions belong in <code>schema.sql</code> or the <code>schema/</code> directory.
-The latter runs in lexical order after the root schema. Write idempotent,
-additive SQL; it runs on startup. Use database constraints for validation:</p>
+Spark runs the root schema first, then files in <code>schema/</code> in lexical order.
+Write additive, repeatable SQL and use constraints for validation:</p>
 <pre><code class="language-sql">CREATE TABLE IF NOT EXISTS books (
     id INTEGER PRIMARY KEY,
     title TEXT NOT NULL CHECK(length(trim(title)) BETWEEN 1 AND 120),
-    author TEXT NOT NULL,
+    author TEXT NOT NULL CHECK(length(trim(author)) BETWEEN 1 AND 120),
     finished INTEGER NOT NULL DEFAULT 0 CHECK(finished IN (0, 1))
 );
 </code></pre>
 <p>For simple tables, Spark can infer schema and generate CRUD routes from
-<code>&lt;spark-ssr table=&quot;books&quot; /&gt;</code> and declared forms/seed fields. Explicit SQL
+<code>&lt;spark-ssr table="books" /&gt;</code> and declared forms/seed fields. Explicit SQL
 is preferable when a domain requires stronger constraints or indexes.</p>
-<p>Separate larger queries into readable files:</p>
+<p>Put longer queries in named files, such as <code>queries/books.sql</code>:</p>
 <pre><code class="language-sql">SELECT id, title, author, finished
 FROM books
-WHERE instr(lower(title || ' ' || author), lower(coalesce(:query.q, ''))) &gt; 0
+WHERE instr(
+  lower(title || ' ' || author),
+  lower(coalesce(:query.q, ''))
+) &gt; 0
 ORDER BY id DESC
 LIMIT 100;
 </code></pre>
-<pre><code class="language-html">&lt;form action=&quot;/&quot; method=&quot;get&quot;&gt;
-  &lt;input type=&quot;search&quot; name=&quot;q&quot; value=&quot;{q}&quot; maxlength=&quot;120&quot;&gt;
+<pre><code class="language-html">&lt;form action="/" method="get"&gt;
+  &lt;input type="search" name="q" value="{q}" maxlength="120"&gt;
   &lt;button&gt;Find books&lt;/button&gt;
 &lt;/form&gt;
 
@@ -289,17 +443,21 @@ LIMIT 100;
 <p>Classic-compatible shorthand such as <code>:id</code> resolves the route parameter
 first, then the query parameter. Explicit scopes are clearer for new code.
 Never treat a submitted user ID as authenticated identity.</p>
-<p>The read API expects scalar values; to embed structured JSON use the
-<code>&quot;field:json&quot;</code> column alias. Keep result sets bounded and index their
-filters and sort fields. Use SQL for aggregations, not HTML loops over
-unbounded datasets.</p>
+<p>To return structured JSON, use the <code>"field:json"</code> column alias. Limit row counts,
+index filters and sort fields, and aggregate in SQL.</p>
 <h2 id="5-forms-writes-and-validation">5. Forms, writes, and validation</h2>
 <p>Native forms work with or without the browser runtime.</p>
-<pre><code class="language-html">&lt;form method=&quot;post&quot; action=&quot;/api/books/add&quot;&gt;
-  &lt;label&gt;Title &lt;input name=&quot;title&quot; required maxlength=&quot;120&quot;&gt;&lt;/label&gt;
-  &lt;label&gt;Author &lt;input name=&quot;author&quot; required maxlength=&quot;120&quot;&gt;&lt;/label&gt;
-  &lt;input type=&quot;hidden&quot; name=&quot;_redirect&quot; value=&quot;/&quot;&gt;
-  &lt;input type=&quot;hidden&quot; name=&quot;_flash&quot; value=&quot;Book added.&quot;&gt;
+<pre><code class="language-html">&lt;form method="post" action="/api/books/add"&gt;
+  &lt;label&gt;
+    Title
+    &lt;input name="title" required maxlength="120"&gt;
+  &lt;/label&gt;
+  &lt;label&gt;
+    Author
+    &lt;input name="author" required maxlength="120"&gt;
+  &lt;/label&gt;
+  &lt;input type="hidden" name="_redirect" value="/"&gt;
+  &lt;input type="hidden" name="_flash" value="Book added."&gt;
   &lt;button&gt;Add book&lt;/button&gt;
 &lt;/form&gt;
 
@@ -312,10 +470,9 @@ unbounded datasets.</p>
 <pre><code class="language-sql">INSERT INTO books (title, author)
 VALUES (trim(:body.title), trim(:body.author));
 </code></pre>
-<p>Use the HTML constraints for usability and SQL constraints/guards for server
-enforcement. Spark validates form fields, binds values safely, enforces
-same-origin writes, and commits the write transaction before emitting a
-live change.</p>
+<p>HTML constraints help the visitor. SQL constraints and guards enforce the rules
+on the server. Spark binds submitted values, enforces same-origin writes
+and notifies live pages only after the transaction commits.</p>
 <p>For inferred CRUD tables, the engine provides
 <code>GET /api/books</code>, <code>POST /api/books</code>, and single-record endpoints.
 HTML forms can use a hidden <code>_method</code> value of <code>PATCH</code> or <code>DELETE</code> when
@@ -323,7 +480,10 @@ using those generated routes. Keep anonymous public writes disabled or
 carefully constrained in real applications.</p>
 <h2 id="6-json-apis">6. JSON APIs</h2>
 <p>Expose the same query to both HTML and API clients:</p>
-<pre><code class="language-html">&lt;template each=&quot;book in books&quot;&gt;&lt;p&gt;{book.title}&lt;/p&gt;&lt;/template&gt;
+<pre><code class="language-html">&lt;template each="book in books"&gt;
+  &lt;p&gt;{book.title}&lt;/p&gt;
+&lt;/template&gt;
+
 &lt;spark-ssr&gt;
   GET /api/shelf -&gt; books = ./queries/books.sql
 &lt;/spark-ssr&gt;
@@ -336,21 +496,21 @@ A guarded or dynamic route retains its guard/record checks.</p>
 <p>You can also use endpoint files in <code>api/</code> for API-only routes:</p>
 <pre><code class="language-html">&lt;!-- api/featured.html --&gt;
 &lt;spark-ssr&gt;
-  GET → SELECT id, title FROM books ORDER BY id DESC LIMIT 1
+  GET -&gt; SELECT id, title FROM books ORDER BY id DESC LIMIT 1
 &lt;/spark-ssr&gt;
 </code></pre>
-<p>Set <code>&quot;openapi&quot;: true</code> for <code>/__spark/openapi.json</code> and the optional typed
+<p>Set <code>"openapi": true</code> for <code>/__spark/openapi.json</code> and the optional typed
 client at <code>/__spark/client.ts</code>. CORS is disabled by default; opt in only to
 exact trusted origins. Rate limiting can be configured by route, method,
 table, or role.</p>
 <h2 id="7-real-time-pages">7. Real-time pages</h2>
-<p>For a table-backed page, <code>&lt;spark-ssr table=&quot;books&quot; live /&gt;</code> opts into live
-updates. For explicit SQL bindings, set <code>&quot;livePanels&quot;: true</code> in
+<p>For a table-backed page, <code>&lt;spark-ssr table="books" live /&gt;</code> opts into live
+updates. For explicit SQL bindings, set <code>"livePanels": true</code> in
 <code>spark.json</code> and mark a stable region:</p>
-<pre><code class="language-html">&lt;ul id=&quot;bookshelf&quot; data-spark-live
-    data-spark-on=&quot;/api/books/add /api/books/toggle&quot;&gt;
-  &lt;template each=&quot;book in books&quot; key=&quot;book.id&quot;&gt;
-    &lt;li data-spark-key=&quot;{book.id}&quot;&gt;
+<pre><code class="language-html">&lt;ul id="bookshelf" data-spark-live
+    data-spark-on="/api/books/add /api/books/toggle"&gt;
+  &lt;template each="book in books" key="book.id"&gt;
+    &lt;li data-spark-key="{book.id}"&gt;
       &lt;strong data-spark-cell&gt;{book.title}&lt;/strong&gt;
       &lt;span data-spark-cell&gt;{book.finished ? 'Finished' : 'To read'}&lt;/span&gt;
     &lt;/li&gt;
@@ -362,53 +522,49 @@ updates. For explicit SQL bindings, set <code>&quot;livePanels&quot;: true</code
   books = ./queries/books.sql
 &lt;/spark-ssr&gt;
 </code></pre>
-<p>The engine emits SSE after a committed change. The browser's framework
-runtime shares a connection, fetches the updated page data, and applies
-small keyed deltas when possible. An unknown revision falls back to
-the full snapshot. Reconnects retrieve current state; this is not a durable
-event replay log. Preserve stable IDs and keys, and keep draft inputs outside
-the region unless you intend to replace them.</p>
-<p>Use <code>data-spark-on=&quot;job:refresh-prices&quot;</code> for a background job notification.
+<p>After a committed change, Spark sends an SSE notification. The browser fetches
+new page data and patches keyed rows or cells. An unknown revision falls back
+to the full snapshot. Reconnects fetch current state rather than replaying
+events. Keep IDs and keys stable and draft inputs outside the live region.</p>
+<p>Use <code>data-spark-on="job:refresh-prices"</code> for a background job notification.
 Omit the filter when you need all relevant changes. No application polling
 loop or JavaScript is required. With JS disabled, the initial SSR and
 ordinary form navigation still work.</p>
 <h2 id="8-background-jobs">8. Background jobs</h2>
 <p>Use meaningful job names and keep SQL in <code>jobs/</code>.</p>
 <h3 id="after-a-form-submission">After a form submission</h3>
-<pre><code class="language-html">&lt;spark-ssr job=&quot;log-add&quot; on=&quot;POST /api/books/add&quot; /&gt;
+<pre><code class="language-html">&lt;spark-ssr job="log-add" on="POST /api/books/add" /&gt;
 </code></pre>
 <pre><code class="language-sql">INSERT INTO shelf_events (event) VALUES ('Book added');
 </code></pre>
 <p>This job participates in the write transaction. A failure rolls back the
 whole action rather than recording a false success. A trigger like
-<code>on=&quot;insert:books&quot;</code> can follow generated CRUD inserts.</p>
+<code>on="insert:books"</code> can follow generated CRUD inserts.</p>
 <h3 id="scheduled">Scheduled</h3>
-<pre><code class="language-html">&lt;spark-ssr job=&quot;refresh-summary&quot; every=&quot;1m&quot; /&gt;
+<pre><code class="language-html">&lt;spark-ssr job="refresh-summary" every="1m" /&gt;
 </code></pre>
 <p>The engine schedules the query in <code>jobs/refresh-summary.sql</code>. Use idempotent
 writes so a job can safely run again.</p>
 <h3 id="reduce-public-html-response-size">Reduce public HTML response size</h3>
 <p>For a public dashboard, enable gzip in <code>spark.json</code>:</p>
 <pre><code class="language-json">{
-  &quot;compressHtml&quot;: true
+  "compressHtml": true
 }
 </code></pre>
-<p>Spark compresses successful, anonymous HTML GET responses when the browser
-accepts gzip. This also applies to slot navigation and live HTML snapshots.
-It leaves authenticated apps, credentialed requests, small HTML documents,
-images and SSE connections unchanged. The application still renders exactly
-the same HTML; no client code is needed.</p>
+<p>Spark compresses eligible anonymous HTML GET responses, including slot
+navigation and live snapshots, when the browser accepts gzip. Authenticated
+requests, small documents, images and SSE connections are unchanged.</p>
 <h3 id="fetch-json-into-sqlite">Fetch JSON into SQLite</h3>
-<p>A routine API integration needs no app script or Rust module. Allowlist the
-exact HTTPS origin (replace the example with your real public API):</p>
+<p>Allow the exact HTTPS origin of the API in <code>spark.json</code>:
+Replace <code>api.example.com</code> with your real public API.</p>
 <pre><code class="language-json">{
-  &quot;db&quot;: &quot;sqlite://./dev.db&quot;,
-  &quot;httpSources&quot;: [&quot;https://api.example.com&quot;],
-  &quot;livePanels&quot;: true
+  "db": "sqlite://./dev.db",
+  "httpSources": ["https://api.example.com"],
+  "livePanels": true
 }
 </code></pre>
-<pre><code class="language-html">&lt;spark-ssr job=&quot;refresh-products&quot; every=&quot;1m&quot;
-  fetch=&quot;https://api.example.com/products&quot; /&gt;
+<pre><code class="language-html">&lt;spark-ssr job="refresh-products" every="1m"
+  fetch="https://api.example.com/products" /&gt;
 </code></pre>
 <pre><code class="language-sql">INSERT INTO products (id, name, price)
 SELECT
@@ -424,9 +580,9 @@ ON CONFLICT(id) DO UPDATE SET
     price = excluded.price;
 </code></pre>
 <p>For rotating batches, declare a request selector:</p>
-<pre><code class="language-html">&lt;spark-ssr job=&quot;refresh-products&quot; every=&quot;10s&quot;
-  fetch=&quot;https://api.example.com/products/:params.category&quot;
-  request=&quot;./queries/next-category.sql&quot; /&gt;
+<pre><code class="language-html">&lt;spark-ssr job="refresh-products" every="10s"
+  fetch="https://api.example.com/products/:params.category"
+  request="./queries/next-category.sql" /&gt;
 </code></pre>
 <pre><code class="language-sql">SELECT slug AS category
 FROM categories
@@ -439,23 +595,22 @@ LIMIT 1;
 body and request JSON appear as <code>body</code> and <code>request</code> in
 <code>temp.spark_job_response</code> during the write transaction. Update your queue
 cursor in the same SQL transaction so batches advance only after success.</p>
-<p>The runtime fetches outside the DB lock, applies bounded retries and
-exponential backoff, rejects unlisted origins/redirects, and retains the
-last committed data on failure. HTTP job responses are limited to 8 MiB
-and scheduled no faster than two seconds. This feature is currently
-SQLite-only; loopback HTTP is permitted for local fixtures. Use specific
-public URLs, not a generic user-controlled fetch service.</p>
+<p>Fetches run outside the database lock with bounded retries and exponential
+backoff. Failures keep the last committed data. Spark rejects unlisted origins
+and redirects, limits responses to 8 MiB and requires intervals of at least
+two seconds. HTTP jobs use SQLite. Loopback HTTP is allowed for local tests.
+Use specific endpoints rather than user-controlled URLs.</p>
 <p>For a per-item HTTP 404 or 410, optionally declare
-<code>on-missing=&quot;./jobs/defer-item.sql&quot;</code> after the request attribute. The
+<code>on-missing="./jobs/defer-item.sql"</code> after the request attribute. The
 handler receives the original request and a synthetic body such as
-<code>{&quot;status&quot;:404}</code> in the same temporary SQL table. Record a retry time
+<code>{"status":404}</code> in the same temporary SQL table. Record a retry time
 or advance the affected queue item; this does not run the ordinary
 success job or publish a new observation. Other failures, including 429,
 retain exponential backoff.</p>
 <p>For private staging jobs, opt into a publication marker such as
-<code>notify=&quot;SELECT revision FROM publication&quot;</code>. The query returns one scalar.
+<code>notify="SELECT revision FROM publication"</code>. The query returns one scalar.
 Increment it in the same transaction when public data changes; otherwise
-no redundant SSE notification/cache invalidation occurs. <code>notify=&quot;SELECT 0&quot;</code>
+no redundant SSE notification/cache invalidation occurs. <code>notify="SELECT 0"</code>
 is appropriate only for jobs that update a private inbox whose separate
 publication job will notify the UI.</p>
 <h2 id="9-sign-in-uploads-and-advanced-browser-features">9. Sign-in, uploads, and advanced browser features</h2>
@@ -463,7 +618,7 @@ publication job will notify the UI.</p>
 choose guarded mode (public pages plus protected routes) or private mode
 (all pages protected by default). Supply a strong, persistent session secret;
 enable signup only when intended. Example protected page:</p>
-<pre><code class="language-html">&lt;spark-ssr guard=&quot;session&quot; redirect=&quot;/login&quot; /&gt;
+<pre><code class="language-html">&lt;spark-ssr guard="session" redirect="/login" /&gt;
 
 &lt;p&gt;Welcome, {session.email}&lt;/p&gt;
 
@@ -478,10 +633,10 @@ data behind only a browser-side condition.</p>
 bytes in the database by default; <code>/uploads/&lt;id&gt;</code> is a virtual route rather
 than a physical uploads folder. Authorize public/shared uploads explicitly,
 and for downloads of opaque attachments use the configured attachments
-policy. Review the <a href="reference.html#data-auth-and-api">core reference</a> for the
+policy. Review the <a href="reference#data-auth-and-api">core reference</a> for the
 exact upload ACL schema and storage settings before shipping a file-sharing
 app.</p>
-<p>Other optional browser runtime capabilities:</p>
+<p>Optional browser features:</p>
 <ul>
 <li><code>browserStreams</code>: declarative public WebSocket price streams, separate
 from database SSE.</li>
@@ -500,9 +655,9 @@ is disabled. Spark displays remaining hours, minutes and seconds, then
 <code>Expired</code> at the deadline; the attribute <code>data-spark-countdown-state</code> is
 <code>running</code> or <code>expired</code> for optional styling.</p>
 <pre><code class="language-html">&lt;time
-  datetime=&quot;{event.deadline_iso}&quot;
-  data-spark-countdown=&quot;{event.deadline_ms}&quot;
-  data-spark-countdown-format=&quot;units&quot;
+  datetime="{event.deadline_iso}"
+  data-spark-countdown="{event.deadline_ms}"
+  data-spark-countdown-format="units"
 &gt;
   {event.deadline_label}
 &lt;/time&gt;
@@ -510,7 +665,7 @@ is disabled. Spark displays remaining hours, minutes and seconds, then
 <p>Omit the format attribute for HH:MM:SS; use <code>units</code> for explicit
 hours, minutes and seconds (for example, 2h 05m 08s). On the same
 page, a companion time element with
-<code>data-spark-countdown-local=&quot;{event.deadline_ms}&quot;</code> displays the deadline
+<code>data-spark-countdown-local="{event.deadline_ms}"</code> displays the deadline
 in the browser's local date and time. Retain an absolute UTC fallback.</p>
 <p>The browser recomputes from the absolute deadline, does not poll the server,
 and automatically handles live panel updates, navigation and background tabs.
@@ -520,25 +675,24 @@ must still be enforced on the server.</p>
 <p>When a remote image provider does not allow browser canvas access, declare a
 named image source in <code>spark.json</code>:</p>
 <pre><code class="language-json">{
-  &quot;imageSources&quot;: {
-    &quot;logos&quot;: &quot;https://images.example.com/logos/:key.png&quot;
+  "imageSources": {
+    "logos": "https://images.example.com/logos/:key.png"
   }
 }
 </code></pre>
-<p>Reference it from ordinary HTML with <code>&lt;img src=&quot;/__spark/image/logos/123&quot; alt=&quot;&quot;&gt;</code>,
-or set <code>data-spark-export-image=&quot;/__spark/image/logos/123&quot;</code> on the SVG image
+<p>Reference it from ordinary HTML with <code>&lt;img src="/__spark/image/logos/123" alt=""&gt;</code>,
+or set <code>data-spark-export-image="/__spark/image/logos/123"</code> on the SVG image
 used for a download. The key is limited to letters, digits, hyphens and
 underscores. The URL template fixes the HTTPS host and path; it must not point
 at a private service. Spark does not forward browser credentials or follow
 redirects. It checks and converts bounded raster images to PNG, caches them
 for one hour, and performs the fetch outside the database lock. Missing
 logos should retain a visible text fallback.</p>
-<p>See the <a href="reference.html#public-browser-streams-optional">reference</a> for exact
+<p>See the <a href="reference#public-browser-streams-optional">reference</a> for exact
 configuration. A browser cannot subscribe to SSE, WebSockets, or push
 notifications with JavaScript disabled. Spark provides the browser code.</p>
 <h2 id="10-a-real-world-pattern-live-market-dashboards">10. A real-world pattern: live market dashboards</h2>
-<p>A live market dashboard uses the same HTML/SQL pattern rather than special application
-JavaScript:</p>
+<p>A live dashboard can use the same HTML and SQL as the bookshelf:</p>
 <ul>
 <li>A shared layout holds the navigation and live price ticker.</li>
 <li>Components render the ticker, market rows, wave charts and forecast cards.</li>
@@ -546,40 +700,45 @@ JavaScript:</p>
 chart geometry.</li>
 <li>Scheduled HTTP jobs select bounded market/pool batches, fetch data,
 and stage the response in SQL inbox tables.</li>
-<li>A separate optional native domain worker validates public market quotes,
-executes the existing prediction model, and signs immutable receipts.
-That specialized crypto/scoring logic is not required for normal Spark apps.</li>
+<li>Optional compiled Rust handles specialized work, such as validating quotes
+and signing records. Ordinary Spark apps do not need it.</li>
 <li>SSE publishes committed updates to a display that stays mounted during
 navigation.</li>
 <li>A generic HTML receipt-verification control checks signed data locally:</li>
 </ul>
-<pre><code class="language-html">&lt;section data-spark-verify-chain=&quot;/api/receipts&quot;&gt;
-  &lt;textarea data-spark-chain-pin aria-label=&quot;Previous checkpoint&quot;&gt;&lt;/textarea&gt;
-  &lt;button type=&quot;button&quot; data-spark-chain-verify&gt;Verify history&lt;/button&gt;
-  &lt;p role=&quot;status&quot; data-spark-chain-status&gt;&lt;/p&gt;
+<pre><code class="language-html">&lt;section data-spark-verify-chain="/api/receipts"&gt;
+  &lt;textarea data-spark-chain-pin
+    aria-label="Previous checkpoint"&gt;&lt;/textarea&gt;
+  &lt;button type="button" data-spark-chain-verify&gt;
+    Verify history
+  &lt;/button&gt;
+  &lt;p role="status" data-spark-chain-status&gt;&lt;/p&gt;
   &lt;div data-spark-chain-result hidden&gt;
-    &lt;textarea readonly aria-label=&quot;Verified checkpoint&quot; data-spark-chain-checkpoint&gt;&lt;/textarea&gt;
-    &lt;button type=&quot;button&quot; data-spark-chain-download&gt;Download checkpoint&lt;/button&gt;
+    &lt;textarea readonly data-spark-chain-checkpoint
+      aria-label="Verified checkpoint"&gt;&lt;/textarea&gt;
+    &lt;button type="button" data-spark-chain-download&gt;
+      Download checkpoint
+    &lt;/button&gt;
   &lt;/div&gt;
 &lt;/section&gt;
 </code></pre>
-<p>Enable <code>&quot;browserActions&quot;: true</code> and implement the documented
-<a href="reference.html#verify-a-signed-receipt-chain">version-1 signed receipt endpoint</a>.
+<p>Enable <code>"browserActions": true</code> and implement the documented
+<a href="reference#verify-a-signed-receipt-chain">version-1 signed receipt endpoint</a>.
 The browser verifies Ed25519 locally. A saved trusted checkpoint detects
 changes to the key, chain or length. Without one, verification establishes
 internal consistency rather than independently proving publication time.
 Use trusted HTTPS or retain the standalone verifier and checkpoint
 outside the site.</p>
 <h2 id="11-use-rust-modules-when-needed">11. Use Rust modules when needed</h2>
-<p>Most apps only need HTML and SQL. Add compiled Rust when you need custom
-server logic, a Rust library, or a specialized data source. Rust modules
-are optional. The npm binary does not dynamically load Rust source files.</p>
+<p>Add compiled Rust for custom server logic, Rust libraries or specialized data
+sources. The npm binary does not dynamically load Rust source files.</p>
 <h3 id="run-the-existing-native-example">Run the existing native example</h3>
 <p>Clone the source repository. Install the Rust toolchain and the build
 dependencies listed in the <a href="https://github.com/wilkinnovo/spark-ssr-rust#develop-from-source">source README</a>, then run:</p>
 <pre><code class="language-sh">git clone https://github.com/wilkinnovo/spark-ssr-rust.git
 cd spark-ssr-rust
-PORT=4100 cargo run --locked --release --example native_extension -- examples/native
+PORT=4100 cargo run --locked --release \
+  --example native_extension -- examples/native
 </code></pre>
 <p>Open http://127.0.0.1:4100. The example renders a value from Rust, runs a
 compiled form action, records a native job, and includes middleware. See
@@ -600,33 +759,36 @@ and a small Rust launcher next to your HTML files:</p>
 own launcher, use the Rust crate from the GitHub source. Pin the source
 revision so changes on main do not change the engine in your app.</p>
 <pre><code class="language-toml">[package]
-name = &quot;my-app&quot;
-version = &quot;0.1.0&quot;
-edition = &quot;2024&quot;
+name = "my-app"
+version = "0.1.0"
+edition = "2024"
 
 [dependencies]
-serde_json = &quot;1&quot;
-tokio = { version = &quot;1&quot;, features = [&quot;macros&quot;, &quot;rt-multi-thread&quot;] }
+serde_json = "1"
+
+[dependencies.tokio]
+version = "1"
+features = ["macros", "rt-multi-thread"]
 
 [dependencies.spark-ssr-rust]
-package = &quot;spark-ssr-html-rust&quot;
-git = &quot;https://github.com/wilkinnovo/spark-ssr-rust.git&quot;
-rev = &quot;ba7f969404f58dd63af96b4e4eeda1b38749f53b&quot;
+package = "spark-ssr-html-rust"
+git = "https://github.com/wilkinnovo/spark-ssr-rust.git"
+rev = "ba7f969404f58dd63af96b4e4eeda1b38749f53b"
 </code></pre>
 <p>In <code>src/native.rs</code>, register a named data source:</p>
 <pre><code class="language-rust">use serde_json::json;
 use spark_ssr_rust::{NativeRegistry, Result};
 
 pub fn register(registry: &amp;mut NativeRegistry) -&gt; Result&lt;()&gt; {
-    registry.add_source(&quot;greeting&quot;, |_| {
-        Ok(json!({ &quot;message&quot;: &quot;Hello from Rust!&quot; }))
+    registry.add_source("greeting", |_| {
+        Ok(json!({ "message": "Hello from Rust!" }))
     })
 }
 </code></pre>
 <p>In <code>src/main.rs</code>, start Spark with your registry:</p>
 <pre><code class="language-rust">mod native;
 
-use spark_ssr_rust::{serve, NativeRegistry, Result};
+use spark_ssr_rust::{NativeRegistry, Result, serve};
 
 #[tokio::main]
 async fn main() -&gt; Result&lt;()&gt; {
@@ -658,23 +820,22 @@ launcher and the app's HTML, SQL and public files instead.</p>
 <tr><td>Data source</td><td><code>add_source</code></td><td><code>data = rust:name</code></td></tr>
 <tr><td>Database source</td><td><code>add_db_source</code></td><td><code>data = rust:name</code></td></tr>
 <tr><td>Transactional action</td><td><code>add_db_action</code></td><td><code>POST /api/save -&gt; rust:name</code></td></tr>
-<tr><td>Transactional job</td><td><code>add_db_job</code></td><td><code>&lt;spark-ssr job=&quot;name&quot; every=&quot;1m&quot; /&gt;</code></td></tr>
-<tr><td>Middleware</td><td><code>add_middleware</code></td><td><code>&quot;middleware&quot;: &quot;rust:name&quot;</code> in spark.json</td></tr>
+<tr><td>Transactional job</td><td><code>add_db_job</code></td><td><code>&lt;spark-ssr job="name" every="1m" /&gt;</code></td></tr>
+<tr><td>Middleware</td><td><code>add_middleware</code></td><td><code>"middleware": "rust:name"</code> in spark.json</td></tr>
 </tbody>
 </table>
 <p>Use the database-aware hooks for portability between SQLite and PostgreSQL.
 Bind values as parameters; do not concatenate request input into SQL.
 Keep private routes guarded. Only trusted code registered at startup can run.</p>
-<p>See the <a href="reference.html#data-auth-and-api">engine reference</a> for the backend
+<p>See the <a href="reference#data-auth-and-api">engine reference</a> for the backend
 contracts. If you need arbitrary Node or Bun packages, use the classic
 Spark SSR engine instead.</p>
 <h2 id="12-performance-and-production">12. Performance and production</h2>
-<p>Start small: use indexed, parameterized SQL, return only the rows and columns
-a page needs, make focused components, keep layouts mounted, and subscribe
-only to relevant live changes.</p>
+<p>Index queries, return only the rows and columns a page needs, and subscribe
+to the live changes that affect it.</p>
 <p>On public non-auth pages, opt into a bounded response/binding snapshot cache
 for deliberately cacheable data:</p>
-<pre><code class="language-html">&lt;spark-ssr cache=&quot;10&quot;&gt;
+<pre><code class="language-html">&lt;spark-ssr cache="10"&gt;
   books = ./queries/books.sql
 &lt;/spark-ssr&gt;
 </code></pre>
@@ -683,19 +844,18 @@ authenticated data or form errors; TTL and use of staged publication need
 to match the freshness your application promises. Do not use TTL to disguise
 stale prices. External writes that bypass Spark need an explicit publication
 strategy such as a mirror/revision job.</p>
-<p>See <a href="benchmarks.html">benchmarks</a> for reproducible measurements.
-Benchmark your actual workload; native compilation alone is not proof that
-every route or data access pattern is faster.</p>
+<p>See the <a href="benchmarks">benchmarks</a> and measure your own workload
+before choosing an engine.</p>
 <h3 id="development-and-deployment">Development and deployment</h3>
-<pre><code class="language-sh"># See inferred and actual schema differences.
+<pre><code class="language-sh"># Inspect and apply additive schema changes
 npx spark-ssr-rust db diff
-# Apply additive inferred changes.
 npx spark-ssr-rust db push
-# Normal development.
+
+# Run the app
 PORT=4100 npx spark-ssr-rust dev
-# Start production locally.
 PORT=4100 npx spark-ssr-rust start
-# Build a portable native executable.
+
+# Build a portable executable
 npx spark-ssr-rust build --bundle
 </code></pre>
 <p>A normal database push is additive, not destructive. Forced reconciliation is
@@ -747,32 +907,45 @@ the fallback after the timeout; no synthetic trades are generated.</p>
 after an offline/online transition or a silent connection after device sleep.
 A transport pulse is not a data change and does not trigger a snapshot request.</p>
 <p>To show connection health, declare a status element:</p>
-<pre><code class="language-html">&lt;span data-spark-connection role=&quot;status&quot;&gt;Connecting&lt;/span&gt;
+<pre><code class="language-html">&lt;span data-spark-connection role="status"&gt;Connecting&lt;/span&gt;
 </code></pre>
 <p>The runtime sets its text and <code>data-spark-connection-state</code> on the element
 and document root: <code>live</code>, <code>offline</code>, <code>reconnecting</code>, or <code>waiting</code>.
 Style those states without replacing the page or moving interactive controls.</p>
-<p>Public WebSocket rows can supply a collector snapshot time in milliseconds
+<p>Public WebSocket rows can supply a snapshot timestamp in milliseconds
 with <code>data-spark-stream-snapshot-time</code>. The runtime drops disconnected or
 expired exchange ticks, falls back to the server-rendered quote, and marks
 the row state as <code>live</code>, <code>snapshot</code>, or <code>delayed</code>. Heartbeats are not quotes.</p>
 
       <p><a href="https://github.com/wilkinnovo/spark-ssr-rust/blob/main/docs/HTML-MODE.md">View Markdown source ↗</a></p>
     </article>
-  </main>
-  <footer>
-    <div class="shell footer">
-      <span class="brand">⚡ SPARK SSR RUST</span>
-      <span class="separator">·</span>
-      <a href="https://www.npmjs.com/package/spark-ssr-rust">spark-ssr-rust</a>
-      <span class="separator">·</span>
-      <a href="https://www.npmjs.com/package/create-spark-ssr-rust-app">create</a>
-      <span class="separator">·</span>
-      <a href="https://spark-html.dev">Spark HTML</a>
-      <span class="separator">·</span>
-      <a href="https://github.com/wilkinnovo/spark-ssr-rust">GitHub ↗</a>
-      <span class="license">MIT</span>
+  </main></div>
     </div>
-  </footer>
+    <template route="/reference">
+      <div import="components/reference"></div>
+    </template>
+    <template route="/benchmarks">
+      <div import="components/benchmarks"></div>
+    </template>
+    <div import="components/footer.html" data-spark-ready="" name="footer"><footer class="footer">
+  <div class="row">
+    <span class="brand">⚡ SPARK SSR RUST</span>
+    <span class="separator">·</span>
+    <a href="https://www.npmjs.com/package/spark-ssr-rust">spark-ssr-rust</a>
+    <span class="separator">·</span>
+    <a href="https://www.npmjs.com/package/create-spark-ssr-rust-app">create</a>
+    <span class="separator">·</span>
+    <a href="https://spark-html.dev/">Spark HTML</a>
+    <span class="grow"></span>
+    <a class="github" href="https://github.com/wilkinnovo/spark-ssr-rust">GitHub</a>
+  </div>
+  <div class="row">
+    <span class="tag">HTML that reacts. Built for humans.</span>
+    <span class="grow"></span>
+    <span class="tag">MIT · this site is built with Spark HTML</span>
+  </div>
+</footer></div>
+  </div>
+  <script type="module" src="/spark-ssr-rust/assets/main-2n94bb3n.js"></script>
 </body>
 </html>
