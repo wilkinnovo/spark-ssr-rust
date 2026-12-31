@@ -9,7 +9,9 @@ const archive = resolve(process.argv[2]);
 const root = mkdtempSync(join(tmpdir(), 'spark-rust-installed-'));
 try {
   const entries = execFileSync('tar', ['-tzf', archive], { encoding: 'utf8' }).trim().split('\n');
-  assert.ok(entries.includes('package/bin/spark-ssr-rust'));
+  for (const file of ['bin/spark-ssr-rust', 'Cargo.toml', 'Cargo.lock', 'src/lib.rs', 'runtime/navigation.js']) {
+    assert.ok(entries.includes('package/' + file), 'Missing from package: ' + file);
+  }
   assert.ok(!entries.some(p => /(?:^|\/)(?:\.env[^/]*|\.spark|node_modules|target)(?:\/|$)|\.(?:sqlite3?|db|pem|key|tgz)(?:$|[-.])/.test(p)),
     'Private data or build artifacts found in the package');
   execFileSync('npm', ['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', '--no-package-lock', archive], { cwd: root, stdio: 'inherit' });
@@ -26,6 +28,16 @@ try {
   execFileSync('python3', ['tests/guide-example.py'], {
     stdio: 'inherit',
     env: {...process.env, SPARK_TEST_BINARY: binary, SPARK_GUIDE_EXAMPLE: join(installed, 'examples/html-mode-guide')}
+  });
+  // The package also builds registered app modules using its matching source.
+  execFileSync('python3', ['tests/native-modules.py'], {
+    stdio: 'inherit',
+    env: {
+      ...process.env,
+      SPARK_TEST_BINARY: join(root, 'node_modules/.bin/spark-ssr-rust'),
+      CARGO_TARGET_DIR: process.env.CARGO_TARGET_DIR || resolve('target'),
+      CARGO_BUILD_JOBS: process.env.CARGO_BUILD_JOBS || '2'
+    }
   });
   console.log('PASS: clean install, package manifest, installed CLI and included example.');
 } finally {

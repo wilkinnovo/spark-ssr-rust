@@ -56,3 +56,14 @@ generator does not contain the engine. Linux x64 with glibc and OpenSSL 3
 is the supported platform for this beta.
 
 [Full HTML Mode guide](https://wilkinnovo.github.io/spark-ssr-rust/guide.html)
+
+
+## Custom Rust modules
+
+Create `modules/greeting.rs` and register `"greeting"` in the
+`modules` array in `spark.json`. Spark generates its own build files.
+Use the same dev and build commands. No extra npm package is needed.
+Custom modules require Rust and Cargo on the build machine, not the
+deployed server.
+
+[See the module guide](https://wilkinnovo.github.io/spark-ssr-rust/guide.html#add-a-module-to-your-own-app).

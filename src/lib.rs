@@ -4,6 +4,7 @@ mod auth;
 mod browser_stream;
 mod bundle;
 mod cli;
+mod command;
 mod compat;
 mod components;
 mod content;
@@ -15,6 +16,7 @@ mod image_source;
 mod magic;
 mod mail;
 mod media;
+mod modules;
 mod native;
 mod notifications;
 mod panel_delta;
@@ -27,12 +29,14 @@ mod uploads;
 
 pub use bundle::{build_bundle, mounted_root};
 pub use cli::{dev, schema_plan, schema_plan_force, static_build};
+pub use command::run_cli;
 pub use mail::{MailMessage, queue_mail};
 pub use native::{
     AuthProviderFn, DataFn, DbActionFn, DbJobFn, DbSourceFn, JobFn, JobInput, MiddlewareAction,
     MiddlewareFn, MiddlewareInput, NativeRegistry, ReadContext, WriteContext, WriteFn,
 };
 pub use rusqlite::Transaction;
+pub use serde_json::{Value as JsonValue, json};
 pub use sql::Input as RequestInput;
 
 use axum::{
@@ -48,7 +52,7 @@ use axum::{
 };
 use regex::Regex;
 use rusqlite::{Connection, params_from_iter, types::ValueRef};
-use serde_json::{Map, Value, json};
+use serde_json::{Map, Value};
 use sql::{Fields, Input, Sql};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -345,6 +349,7 @@ fn page_files(root: &Path, out: &mut Vec<PathBuf>) -> Result<PathBuf> {
                 || matches!(
                     name.as_str(),
                     "components"
+                        | "modules"
                         | "api"
                         | "jobs"
                         | "queries"
@@ -4820,6 +4825,7 @@ fn load_config(root: &Path) -> Result<Value> {
                 | "lanHost"
                 | "imageOrigins"
                 | "imageSources"
+                | "modules"
         ) {
             return Err(format!("unsupported HTML mode config key: {key}").into());
         }

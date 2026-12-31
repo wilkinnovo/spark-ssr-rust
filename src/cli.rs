@@ -416,6 +416,15 @@ pub fn schema_plan(root: PathBuf, apply: bool) -> Result<()> {
     schema_plan_force(root, apply, false)
 }
 pub fn schema_plan_force(root: PathBuf, apply: bool, force: bool) -> Result<()> {
+    schema_plan_native(root, apply, force, &NativeRegistry::default())
+}
+
+pub(crate) fn schema_plan_native(
+    root: PathBuf,
+    apply: bool,
+    force: bool,
+    native: &NativeRegistry,
+) -> Result<()> {
     let root = root.canonicalize()?;
     let config = load_config(&root)?;
     if force && !apply {
@@ -432,7 +441,7 @@ pub fn schema_plan_force(root: PathBuf, apply: bool, force: bool) -> Result<()> 
     let db = db_copy(file.as_deref())?;
     db.busy_timeout(Duration::from_secs(2))?;
     let before = schema(&db)?;
-    let preview = build(&root, db, &config, &NativeRegistry::default(), None)?;
+    let preview = build(&root, db, &config, native, None)?;
     let after = schema(&*preview.db.lock().map_err(|_| "schema plan lock poisoned")?)?;
     let (tables, catalog, _) = declarations(&root, &config)?;
     let mut model = Connection::open_in_memory()?;
@@ -484,7 +493,7 @@ pub fn schema_plan_force(root: PathBuf, apply: bool, force: bool) -> Result<()> 
     }
     let db = Connection::open(&path)?;
     db.busy_timeout(Duration::from_secs(2))?;
-    let actual = build(&root, db, &config, &NativeRegistry::default(), None)?;
+    let actual = build(&root, db, &config, native, None)?;
     if force {
         sqlite_force(
             &mut *actual.db.lock().map_err(|_| "schema plan lock poisoned")?,
@@ -506,6 +515,10 @@ fn safe_output(root: &Path, route: &str) -> Result<PathBuf> {
 }
 
 pub fn static_build(root: PathBuf) -> Result<()> {
+    static_build_native(root, &NativeRegistry::default())
+}
+
+pub(crate) fn static_build_native(root: PathBuf, native: &NativeRegistry) -> Result<()> {
     let root = root.canonicalize()?;
     let mut config = load_config(&root)?;
     for key in ["auth", "uploads", "middleware", "mail"] {
@@ -516,7 +529,7 @@ pub fn static_build(root: PathBuf) -> Result<()> {
     config["livePanels"] = Value::Bool(false);
     config["__static"] = Value::Bool(true);
     let db = db_copy(sqlite_path(&root, &config)?.as_deref())?;
-    let app = build(&root, db, &config, &NativeRegistry::default(), None)?;
+    let app = build(&root, db, &config, native, None)?;
     let destination = root.join("dist-html");
     if destination.symlink_metadata().is_ok() {
         return Err("dist-html already exists; static build never overwrites it".into());
@@ -609,6 +622,7 @@ pub async fn dev(root: PathBuf) -> Result<()> {
             "queries",
             "schema",
             "public",
+            "modules",
         ] {
             crate::files(&root.join(folder), &mut paths)?;
         }

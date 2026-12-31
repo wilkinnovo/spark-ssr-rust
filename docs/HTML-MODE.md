@@ -641,66 +641,15 @@ outside the site.
 
 ## 11. Use Rust modules when needed
 
-Most apps only need HTML and SQL. Add compiled Rust when you need custom
-server logic, a Rust library, or a specialized data source. Rust modules
-are optional. The npm binary does not dynamically load Rust source files.
-
-### Run the existing native example
-
-Clone the source repository. Install the Rust toolchain and the build
-dependencies listed in the [source README](https://github.com/wilkinnovo/spark-ssr-rust#develop-from-source), then run:
-
-```sh
-git clone https://github.com/wilkinnovo/spark-ssr-rust.git
-cd spark-ssr-rust
-PORT=4100 cargo run --locked --release --example native_extension -- examples/native
-```
-
-Open http://127.0.0.1:4100. The example renders a value from Rust, runs a
-compiled form action, records a native job, and includes middleware. See
-[examples/native_extension.rs](https://github.com/wilkinnovo/spark-ssr-rust/blob/main/examples/native_extension.rs).
+A custom Rust module is a file in `modules/` that registers server hooks.
+No extra npm package, Cargo manifest, or launcher is needed.
 
 ### Add a module to your own app
 
-Create a bare app, or use your existing Spark project. Add a Cargo manifest
-and a small Rust launcher next to your HTML files:
-
-```text
-my-app/
-  Cargo.toml
-  src/
-    main.rs
-    native.rs
-  pages/
-    index.html
-  spark.json
-```
-
-The engine is published on npm as a native executable. To compile your
-own launcher, use the Rust crate from the GitHub source. Pin the source
-revision so changes on main do not change the engine in your app.
-
-```toml
-[package]
-name = "my-app"
-version = "0.1.0"
-edition = "2024"
-
-[dependencies]
-serde_json = "1"
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
-
-[dependencies.spark-ssr-rust]
-package = "spark-ssr-html-rust"
-git = "https://github.com/wilkinnovo/spark-ssr-rust.git"
-rev = "ba7f969404f58dd63af96b4e4eeda1b38749f53b"
-```
-
-In `src/native.rs`, register a named data source:
+Create `modules/greeting.rs`:
 
 ```rust
-use serde_json::json;
-use spark_ssr_rust::{NativeRegistry, Result};
+use spark::{NativeRegistry, Result, json};
 
 pub fn register(registry: &mut NativeRegistry) -> Result<()> {
     registry.add_source("greeting", |_| {
@@ -709,22 +658,19 @@ pub fn register(registry: &mut NativeRegistry) -> Result<()> {
 }
 ```
 
-In `src/main.rs`, start Spark with your registry:
+Register it in `spark.json` (keep the other settings):
 
-```rust
-mod native;
-
-use spark_ssr_rust::{serve, NativeRegistry, Result};
-
-#[tokio::main]
-async fn main() -> Result<()> {
-    let mut registry = NativeRegistry::default();
-    native::register(&mut registry)?;
-    serve(std::env::current_dir()?, registry).await
+```json
+{
+  "modules": ["greeting"]
 }
 ```
 
-Replace `pages/index.html` with an HTML page bound to the registered name:
+Each name maps to a file in `modules/` without the `.rs` extension.
+Use letters, numbers and underscores; start with a letter. Each file
+exports one `register` function, which can register multiple hooks.
+
+Use the registered source in `pages/index.html`:
 
 ```html
 <h1>{greeting.message}</h1>
@@ -734,16 +680,26 @@ Replace `pages/index.html` with an HTML page bound to the registered name:
 </spark-ssr>
 ```
 
-Run your custom server from the app directory:
+Run the usual app commands:
 
 ```sh
-PORT=4100 cargo run --release
+npm run dev
+npm run build
 ```
 
-Commit the generated Cargo.lock to keep dependency versions consistent.
-Use `cargo build --release --locked` for subsequent deployment builds.
-The normal npm CLI cannot load this custom registry; deploy your compiled
-launcher and the app's HTML, SQL and public files instead.
+Spark generates the Rust build files inside `.spark/native/`. It compiles
+registered modules with the matching engine and reuses the build cache.
+The Rust toolchain (Cargo and Rust compiler) and system build dependencies
+are needed **only on the build machine**. The first build may fetch Rust
+dependencies. A plain HTML/SQL app needs none of this. The bundled
+`dist-spark-ssr` executable runs without Cargo, Rust or Node.
+
+Register only Rust code you trust: modules run as part of your server.
+
+### Run the existing native example
+
+For advanced integrations, the source repository also includes a direct
+Rust launcher at [examples/native_extension.rs](https://github.com/wilkinnovo/spark-ssr-rust/blob/main/examples/native_extension.rs).
 
 ### Available server hooks
 

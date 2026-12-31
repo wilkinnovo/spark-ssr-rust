@@ -60,6 +60,25 @@ auth, live updates, and deployment details. The [performance report](benchmarks/
 compares an earlier Rust prototype with the released Bun engine on a
 specific workload; it is not a universal performance guarantee.
 
+## Custom Rust modules
+
+Create `modules/greeting.rs`:
+
+```rust
+use spark::{NativeRegistry, Result, json};
+
+pub fn register(registry: &mut NativeRegistry) -> Result<()> {
+    registry.add_source("greeting", |_| Ok(json!({ "message": "Hello" })))
+}
+```
+
+Add `"modules": ["greeting"]` to `spark.json`, then use
+`greeting = rust:greeting` in a `<spark-ssr>` block.
+The usual dev and build commands compile the module. There is no
+app-specific Cargo manifest, launcher or extra npm package. Rust and its
+build dependencies are required on the build machine only. Apps that
+use HTML and SQL alone don't require a Rust toolchain.
+
 ## Spark primitives and compatibility
 
 | Primitive | Rust HTML Mode |

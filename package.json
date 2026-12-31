@@ -25,6 +25,10 @@
   ],
   "files": [
     "bin/spark-ssr-rust",
+    "Cargo.toml",
+    "Cargo.lock",
+    "src",
+    "runtime",
     "manifest.json",
     "docs",
     "examples/html-mode-guide",

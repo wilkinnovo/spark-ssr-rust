@@ -22,8 +22,8 @@
       <a class="sub" href="#same-origin-images-for-canvas-exports">Same-origin images for canvas exports</a>
       <a href="#10-a-real-world-pattern-live-market-dashboards">10. A real-world pattern: live market dashboards</a>
       <a href="#11-use-rust-modules-when-needed">11. Use Rust modules when needed</a>
-      <a class="sub" href="#run-the-existing-native-example">Run the existing native example</a>
       <a class="sub" href="#add-a-module-to-your-own-app">Add a module to your own app</a>
+      <a class="sub" href="#run-the-existing-native-example">Run the existing native example</a>
       <a class="sub" href="#available-server-hooks">Available server hooks</a>
       <a href="#12-performance-and-production">12. Performance and production</a>
       <a class="sub" href="#development-and-deployment">Development and deployment</a>
@@ -539,54 +539,11 @@ internal consistency rather than independently proving publication time.
 Use trusted HTTPS or retain the standalone verifier and checkpoint
 outside the site.</p>
 <h2 id="11-use-rust-modules-when-needed">11. Use Rust modules when needed</h2>
-<p>Add compiled Rust for custom server logic, Rust libraries or specialized data
-sources. The npm binary does not dynamically load Rust source files.</p>
-<h3 id="run-the-existing-native-example">Run the existing native example</h3>
-<p>Clone the source repository. Install the Rust toolchain and the build
-dependencies listed in the <a href="https://github.com/wilkinnovo/spark-ssr-rust#develop-from-source">source README</a>, then run:</p>
-<pre><code class="language-sh">git clone https://github.com/wilkinnovo/spark-ssr-rust.git
-cd spark-ssr-rust
-PORT=4100 cargo run --locked --release \
-  --example native_extension -- examples/native
-</code></pre>
-<p>Open http://127.0.0.1:4100. The example renders a value from Rust, runs a
-compiled form action, records a native job, and includes middleware. See
-<a href="https://github.com/wilkinnovo/spark-ssr-rust/blob/main/examples/native_extension.rs">examples/native_extension.rs</a>.</p>
+<p>A custom Rust module is a file in <code>modules/</code> that registers server hooks.
+No extra npm package, Cargo manifest or launcher is needed.</p>
 <h3 id="add-a-module-to-your-own-app">Add a module to your own app</h3>
-<p>Create a bare app, or use your existing Spark project. Add a Cargo manifest
-and a small Rust launcher next to your HTML files:</p>
-<pre><code class="language-text">my-app/
-  Cargo.toml
-  src/
-    main.rs
-    native.rs
-  pages/
-    index.html
-  spark.json
-</code></pre>
-<p>The engine is published on npm as a native executable. To compile your
-own launcher, use the Rust crate from the GitHub source. Pin the source
-revision so changes on main do not change the engine in your app.</p>
-<pre><code class="language-toml">[package]
-name = &quot;my-app&quot;
-version = &quot;0.1.0&quot;
-edition = &quot;2024&quot;
-
-[dependencies]
-serde_json = &quot;1&quot;
-
-[dependencies.tokio]
-version = &quot;1&quot;
-features = [&quot;macros&quot;, &quot;rt-multi-thread&quot;]
-
-[dependencies.spark-ssr-rust]
-package = &quot;spark-ssr-html-rust&quot;
-git = &quot;https://github.com/wilkinnovo/spark-ssr-rust.git&quot;
-rev = &quot;ba7f969404f58dd63af96b4e4eeda1b38749f53b&quot;
-</code></pre>
-<p>In <code>src/native.rs</code>, register a named data source:</p>
-<pre><code class="language-rust">use serde_json::json;
-use spark_ssr_rust::{NativeRegistry, Result};
+<p>Create <code>modules/greeting.rs</code>:</p>
+<pre><code class="language-rust">use spark::{NativeRegistry, Result, json};
 
 pub fn register(registry: &amp;mut NativeRegistry) -&gt; Result&lt;()&gt; {
     registry.add_source(&quot;greeting&quot;, |_| {
@@ -594,32 +551,34 @@ pub fn register(registry: &amp;mut NativeRegistry) -&gt; Result&lt;()&gt; {
     })
 }
 </code></pre>
-<p>In <code>src/main.rs</code>, start Spark with your registry:</p>
-<pre><code class="language-rust">mod native;
-
-use spark_ssr_rust::{NativeRegistry, Result, serve};
-
-#[tokio::main]
-async fn main() -&gt; Result&lt;()&gt; {
-    let mut registry = NativeRegistry::default();
-    native::register(&amp;mut registry)?;
-    serve(std::env::current_dir()?, registry).await
+<p>Register it in <code>spark.json</code> (keep the other settings):</p>
+<pre><code class="language-json">{
+  &quot;modules&quot;: [&quot;greeting&quot;]
 }
 </code></pre>
-<p>Replace <code>pages/index.html</code> with an HTML page bound to the registered name:</p>
+<p>Each name maps to a file in <code>modules/</code> without the <code>.rs</code> extension.
+Use letters, numbers and underscores; start with a letter. Each file
+exports one <code>register</code> function, which can register multiple hooks.</p>
+<p>Use the registered source in <code>pages/index.html</code>:</p>
 <pre><code class="language-html">&lt;h1&gt;{greeting.message}&lt;/h1&gt;
 
 &lt;spark-ssr&gt;
   greeting = rust:greeting
 &lt;/spark-ssr&gt;
 </code></pre>
-<p>Run your custom server from the app directory:</p>
-<pre><code class="language-sh">PORT=4100 cargo run --release
+<p>Run the usual app commands:</p>
+<pre><code class="language-sh">npm run dev
+npm run build
 </code></pre>
-<p>Commit the generated Cargo.lock to keep dependency versions consistent.
-Use <code>cargo build --release --locked</code> for subsequent deployment builds.
-The normal npm CLI cannot load this custom registry; deploy your compiled
-launcher and the app's HTML, SQL and public files instead.</p>
+<p>Spark generates the Rust build files inside <code>.spark/native/</code>.
+It compiles registered modules with the matching engine and reuses its build cache.
+The Rust toolchain and system build dependencies are needed <strong>only on the build machine</strong>.
+The first build may fetch Rust dependencies. Plain HTML/SQL apps need none of this.
+The bundled <code>dist-spark-ssr</code> executable runs without Cargo, Rust or Node.</p>
+<p>Register only Rust code you trust: modules run as part of your server.</p>
+<h3 id="run-the-existing-native-example">Run the existing native example</h3>
+<p>For advanced integrations, the source repository includes a direct Rust launcher at
+<a href="https://github.com/wilkinnovo/spark-ssr-rust/blob/main/examples/native_extension.rs">examples/native_extension.rs</a>.</p>
 <h3 id="available-server-hooks">Available server hooks</h3>
 <table>
 <thead>
