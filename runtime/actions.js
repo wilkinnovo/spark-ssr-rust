@@ -1,23 +1,43 @@
 // Opt-in declarative copy/download/share actions. The app supplies
 // an HTML/SVG document; the framework handles the browser APIs.
 async function copyLink(button) {
-  const supplied=button.dataset.sparkCopy||location.href;
-  const url=new URL(supplied,location.href);
-  if(!['http:','https:'].includes(url.protocol))return;
+  const literal=button.hasAttribute('data-spark-copy-text');
+  let value;
+  if(literal) {
+    value=button.getAttribute('data-spark-copy-text');
+    if(!value)return;
+  }else{
+    const url=new URL(button.dataset.sparkCopy||location.href,location.href);
+    if(!['http:','https:'].includes(url.protocol))return;
+    value=url.href;
+  }
   try{
-    if(navigator.clipboard&&isSecureContext)await navigator.clipboard.writeText(url.href);
+    if(navigator.clipboard&&isSecureContext)await navigator.clipboard.writeText(value);
     else{
       const input=document.createElement('textarea');
-      input.value=url.href;input.setAttribute('readonly','');
+      input.value=value;input.setAttribute('readonly','');
       input.className='spark-copy-fallback';
       button.after(input);input.select();
       const copied=document.execCommand('copy');input.remove();
       if(!copied)throw Error('Clipboard unavailable');
     }
-    const original=button.textContent;
-    button.textContent='Copied ✓';
-    setTimeout(()=>{if(button.isConnected)button.textContent=original},2000);
-  }catch{prompt('Copy this link',url.href)}
+    if(literal){
+      // Preserve icon markup and emit a transient, styleable success state.
+      const label=button.getAttribute('aria-label');
+      button.setAttribute('data-spark-copied','true');
+      button.setAttribute('aria-label','Copied');
+      setTimeout(()=>{
+        if(!button.isConnected)return;
+        button.removeAttribute('data-spark-copied');
+        if(label===null)button.removeAttribute('aria-label');
+        else button.setAttribute('aria-label',label);
+      },2000);
+    }else{
+      const original=button.textContent;
+      button.textContent='Copied ✓';
+      setTimeout(()=>{if(button.isConnected)button.textContent=original},2000);
+    }
+  }catch{prompt(literal?'Copy this text':'Copy this link',value)}
 }
 const svgNamespace='http://www.w3.org/2000/svg';
 // Optional declarative QR marker. Generate only on export; the page and
@@ -67,7 +87,7 @@ async function logoForExport(node,width,height) {
   finally{clearTimeout(timeout)}
 }
 async function svgFile(button){
-  const id=button.dataset.sparkDownloadSvg||button.dataset.sparkShareSvg;
+  const id=button.dataset.sparkDownloadSvg||button.dataset.sparkShareSvg||button.dataset.sparkDownloadGif;
   const source=document.getElementById(id);
   if(!(source instanceof SVGSVGElement))return null;
   const clone=source.cloneNode(true);
@@ -83,6 +103,12 @@ async function svgFile(button){
   }
   clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
   clone.removeAttribute('hidden');
+  if(button.hasAttribute('data-spark-download-gif')){
+    const {renderGif}=await import('/__spark/gif-export.js');
+    const blob=await renderGif(clone,width,height,await logos);
+    const filename=(button.dataset.sparkFilename||'replay.gif').replace(/[^a-zA-Z0-9._-]/g,'_');
+    return new File([blob],filename,{type:'image/gif'});
+  }
   const svg=new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml'});
   const object=URL.createObjectURL(svg);
   try{
@@ -106,12 +132,16 @@ async function svgFile(button){
 }
 function update(){
   for(const button of document.querySelectorAll('[data-spark-share-svg]'))button.hidden=!navigator.share;
+  for(const button of document.querySelectorAll('[data-spark-download-gif]'))button.hidden=false;
 }
 document.addEventListener('click',async event=>{
-  const button=event.target.closest?.('[data-spark-copy],[data-spark-download-svg],[data-spark-share-svg]');
+  const button=event.target.closest?.('[data-spark-copy],[data-spark-copy-text],[data-spark-download-svg],[data-spark-share-svg],[data-spark-download-gif]');
   if(!button)return;
   event.preventDefault();
-  if(button.hasAttribute('data-spark-copy'))return copyLink(button);
+  if(button.hasAttribute('data-spark-copy')||button.hasAttribute('data-spark-copy-text'))return copyLink(button);
+  const gif=button.hasAttribute('data-spark-download-gif');
+  const label=button.textContent;
+  if(gif){button.disabled=true;button.textContent='Rendering…';}
   try{
     const file=await svgFile(button);
     if(!file)return;
@@ -124,7 +154,15 @@ document.addEventListener('click',async event=>{
     link.href=object;link.download=file.name;document.body.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(object),1000);
   }catch(error){
-    if(error.name!=='AbortError')await copyLink(button);
+    if(error.name!=='AbortError'){
+      if(gif){button.textContent='Retry GIF';return;}
+      await copyLink(button);
+    }
+  }finally{
+    if(gif){
+      button.disabled=false;
+      if(button.textContent==='Rendering…')button.textContent=label;
+    }
   }
 });
 window.addEventListener('spark:navigation',update);

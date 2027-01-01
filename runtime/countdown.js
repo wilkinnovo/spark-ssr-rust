@@ -23,6 +23,53 @@ function format(seconds, units) {
     .join(':');
 }
 
+// Local presentation of an absolute instant, including SVG labels and tooltips.
+const localTimes = '[data-spark-local-time],[data-spark-local-title]';
+const pad = value => String(value).padStart(2, '0');
+function localLabel(raw, style) {
+  if (!raw) return;
+  const ms = /^\d{1,15}$/.test(raw) ? Number(raw)
+    : /^\d{4}-\d{2}-\d{2}T.+(?:Z|[+-]\d{2}:\d{2})$/.test(raw)
+      ? Date.parse(raw) : NaN;
+  if (!Number.isSafeInteger(ms) || ms <= 0) return;
+  const d = new Date(ms);
+  if (!Number.isFinite(d.getTime())) return;
+  const month = pad(d.getMonth()+1), day = pad(d.getDate());
+  const date = month + '/' + day;
+  const hour = pad(d.getHours()), minute = pad(d.getMinutes());
+  const second = pad(d.getSeconds());
+  const suffix = d.getHours() < 12 ? ' AM' : ' PM';
+  const clock = pad(d.getHours()%12 || 12) + ':' + minute;
+  const clock24 = hour + ':' + minute;
+  switch (style) {
+    case 'date': return date;
+    case 'clock': return clock + suffix;
+    case 'clock24': return clock24;
+    case 'clock-seconds': return clock24 + ':' + second;
+    case 'clock-seconds-12': return clock + ':' + second + suffix;
+    case 'seconds': return date + ' ' + clock + ':' + second + suffix;
+    case 'numeric': return d.getFullYear() + '-' + month + '-' + day + ' ' + clock24;
+    case 'numeric-seconds': return d.getFullYear() + '-' + month + '-' + day + ' ' + clock24 + ':' + second;
+    case 'date-year': return date + '/' + d.getFullYear() + ' ' + clock + suffix;
+    case 'date-year-seconds': return date + '/' + d.getFullYear() + ' ' + clock + ':' + second + suffix;
+    case 'short24': return date + ' ' + clock24;
+    default: return date + ' ' + clock + suffix;
+  }
+}
+function syncTimes() {
+  for (const node of document.querySelectorAll(localTimes)) {
+    const style = node.getAttribute('data-spark-local-format');
+    const prefix = node.getAttribute('data-spark-local-prefix') || '';
+    const suffix = node.getAttribute('data-spark-local-suffix') || '';
+    const text = localLabel(node.getAttribute('data-spark-local-time'), style);
+    if (text && node.textContent !== prefix + text + suffix)
+      node.textContent = prefix + text + suffix;
+    const title = localLabel(node.getAttribute('data-spark-local-title'), style);
+    if (title && node.getAttribute('title') !== prefix + title + suffix)
+      node.setAttribute('title', prefix + title + suffix);
+  }
+}
+
 function syncLocal() {
   for (const node of document.querySelectorAll('time[data-spark-countdown-local]')) {
     const raw = node.getAttribute('data-spark-countdown-local');
@@ -36,6 +83,7 @@ function syncLocal() {
 
 function sync() {
   syncLocal();
+  syncTimes();
   update();
 }
 

@@ -10,7 +10,7 @@ navigation, interactive themes, and browser APIs use the framework's
 small runtime when enabled. “No application JavaScript” does not mean
 those browser features work with JavaScript disabled.
 
-This guide describes **spark-ssr-rust 0.1.0-beta.2**, the separate
+This guide describes **spark-ssr-rust 0.1.0-beta.3**, the separate
 native Full HTML Mode beta. The initial binary target is Linux x64
 with glibc. It does not replace the Bun-based Spark SSR package.
 
@@ -21,7 +21,7 @@ Use the app generator to create a full demo app or a bare-bones HTML starter.
 ```sh
 npm create spark-ssr-rust-app@latest my-app
 cd my-app
-npm install
+npm install spark-ssr-rust@latest
 npm run dev
 ```
 
@@ -30,7 +30,7 @@ Bun works too:
 ```sh
 bun create spark-ssr-rust-app@latest my-app
 cd my-app
-bun install
+bun add spark-ssr-rust@latest
 bun run dev
 ```
 

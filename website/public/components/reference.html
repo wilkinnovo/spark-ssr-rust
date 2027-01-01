@@ -186,6 +186,17 @@ The framework copies the current URL, or converts a self-contained named SVG
 into a PNG download. <code>data-spark-share-svg=&quot;card&quot;</code> uses the browser share
 sheet where supported. These optional actions run only after the visitor
 clicks the control; no application script or remote render service is needed.</p>
+<p>Use <code>data-spark-copy-text="value"</code> to copy literal text.
+For animated SVG replays, use <code>data-spark-download-gif="card"</code> and
+<code>data-spark-filename="card.gif"</code>. Give the SVG a width and height,
+<code>data-spark-gif-start</code> and <code>data-spark-gif-end</code> pixel bounds,
+and mark its existing trace and final result with <code>data-spark-gif-trace</code>
+and <code>data-spark-gif-result</code>. Spark reveals the supplied geometry in
+the browser; it does not generate new data. Maximum card size: 1200 × 800.</p>
+<p>Use <code>spark_price(value)</code> in SQLite for optional compact USD display
+labels, not for calculations. <code>data-spark-local-time</code> and
+<code>data-spark-local-title</code> format an absolute timestamp in the visitor's
+local timezone. The underlying values stay unchanged.</p>
 <p>For SQLite read bindings, explicitly alias JSON text columns with a
 <code>:json</code> suffix, for example <code>SELECT json_group_array(value) AS &quot;items:json&quot;</code>.
 The renderer exposes a typed <code>items</code> array/object. Ordinary SQL text remains

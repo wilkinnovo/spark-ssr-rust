@@ -1,13 +1,22 @@
 //! Native font declarations and bounded responsive WebP variants.
 use crate::Result;
+use bytes::Bytes;
 use image::{ImageEncoder, ImageReader, Limits, imageops::FilterType};
 use regex::Regex;
 use serde_json::Value;
 use std::{
     collections::{BTreeMap, BTreeSet},
     io::Cursor,
+    sync::LazyLock,
 };
-pub(crate) type Assets = BTreeMap<String, (&'static str, Vec<u8>)>;
+// Immutable buffers share their contents across asset responses.
+pub(crate) type Assets = BTreeMap<String, (&'static str, Bytes)>;
+static IMAGE_TAG: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r#"(?is)<img\b(?:[^>'"]|"[^"]*"|'[^']*')*>"#).unwrap()
+});
+static IMAGE_SRC: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r#"(?i)\bsrc\s*=\s*["']([^"']+)["']"#).unwrap()
+});
 #[derive(Default)]
 pub(crate) struct Media {
     pub head: String,
@@ -148,7 +157,7 @@ impl Media {
             if !css.is_empty() {
                 assets.insert(
                     "/__spark/fonts.css".into(),
-                    ("text/css; charset=utf-8", css.into_bytes()),
+                    ("text/css; charset=utf-8", css.into_bytes().into()),
                 );
                 out.head
                     .push_str(r#"<link rel="stylesheet" href="/__spark/fonts.css">"#);
@@ -223,7 +232,7 @@ impl Media {
                         return Err("responsive image output exceeds 32 MiB".into());
                     }
                     variants.push((image.width(), size.clone()));
-                    assets.insert(size, ("image/webp", encoded));
+                    assets.insert(size, ("image/webp", encoded.into()));
                 }
                 if !variants.is_empty() {
                     out.images.insert(
@@ -248,9 +257,7 @@ impl Media {
         if self.images.is_empty() {
             return html;
         }
-        let tags = Regex::new(r#"(?is)<img\b(?:[^>'"]|"[^"]*"|'[^']*')*>"#).unwrap();
-        let src = Regex::new(r#"(?i)\bsrc\s*=\s*["']([^"']+)["']"#).unwrap();
-        tags.replace_all(&html, |m: &regex::Captures<'_>| {
+        IMAGE_TAG.replace_all(&html, |m: &regex::Captures<'_>| {
             let tag = m.get(0).unwrap();
             let raw = tag.as_str();
             let before = &html[..tag.start()];
@@ -260,7 +267,7 @@ impl Media {
             if in_picture || raw.contains("srcset=") {
                 return raw.to_owned();
             }
-            let Some(img) = src.captures(raw).and_then(|s| self.images.get(&s[1])) else {
+            let Some(img) = IMAGE_SRC.captures(raw).and_then(|s| self.images.get(&s[1])) else {
                 return raw.to_owned();
             };
             let srcset = img

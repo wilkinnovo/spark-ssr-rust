@@ -469,6 +469,18 @@ let directoryExpires=0,loading=null,timer=null,suspended=false,flowSelected=fals
 const dollars=new Intl.NumberFormat('en-US',{
   style:'currency',currency:'USD',maximumSignificantDigits:6
 });
+const currency2=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2});
+function marketPrice(n){
+  if(!document.documentElement.hasAttribute('data-spark-compact-prices'))return dollars.format(n);
+  if(n>=10)return currency2.format(n);
+  const rounded=Number(n.toPrecision(4));
+  if(rounded>0&&rounded<.0001){
+      const [mantissa,exponent]=rounded.toExponential().split('e');
+      const zeros=String(-Number(exponent)-1).replace(/\d/g,d=>String.fromCharCode(0x2080+Number(d)));
+      return '$0.0'+zeros+mantissa.replace('.','');
+    }
+    return '$'+String(rounded);
+}
 const percent=n=>(n>0?'+':'')+n.toFixed(2)+'%';
 const set=(root,name,text)=>{
   const node=root.querySelector('[data-spark-market-'+name+']');
@@ -556,7 +568,7 @@ function paintLevels(row,tick,now){
   const price=live?tick.usd:quote;
   if(baseline>0&&price>0){
     const gain=100*(price/baseline-1);
-    set(box,'price',dollars.format(price));
+    set(box,'price',marketPrice(price));
     set(box,'gain',percent(gain));
     set(box,'remaining',percent(Math.max(0,100*(baseline*1.2/price-1))));
     const node=box.querySelector('[data-spark-market-gain]');

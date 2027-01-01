@@ -46,7 +46,19 @@ if (configResponse?.ok) {
     }
     return value;
   }
-  function money(n) { return n>=10?usd.format(n):small.format(n); }
+  const compactPrice=n=>{
+    const rounded=Number(n.toPrecision(4));
+    if(rounded>0&&rounded<.0001){
+      const [mantissa,exponent]=rounded.toExponential().split('e');
+      const zeros=String(-Number(exponent)-1).replace(/\d/g,d=>String.fromCharCode(0x2080+Number(d)));
+      return '$0.0'+zeros+mantissa.replace('.','');
+    }
+    return '$'+String(rounded);
+  };
+  function money(n) {
+    if(document.documentElement.hasAttribute('data-spark-compact-prices')&&n<10)return compactPrice(n);
+    return n>=10?usd.format(n):small.format(n);
+  }
   function setText(node,text){if(node && node.textContent!==text) node.textContent=text;}
   function fresh(tick,now){return tick && tick.time<=now+5000 && now-tick.time<maxAge;}
   function paint() {

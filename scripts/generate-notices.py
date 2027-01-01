@@ -31,6 +31,7 @@ for package in sorted(metadata["packages"], key=lambda p: (p["name"], p["version
             seen.add(content)
 noble = (root / "runtime/vendor/ed25519.mjs").read_text().split("*/", 1)[0].removeprefix("/*")
 sections.append("\n=== Browser Ed25519 vendor ===\n" + noble.strip())
+sections.append("\n=== Browser GIF encoder vendor ===\n" + (root / "runtime/vendor/gifenc-LICENSE.md").read_text().strip())
 mit = (root / "LICENSE").read_text()
 # QR code upstream source records the copyright and MIT license.
 sections.append("\n=== QR Code Generator for JavaScript ===\n"

@@ -1,5 +1,13 @@
 # Changelog
 
+## spark-ssr-rust 0.1.0-beta.3 (2027-01-01)
+
+- Add compact SQLite price labels and browser-local timestamps.
+- Add opt-in animated SVG replay downloads and literal text copying.
+- Preserve navigation and live-panel behavior, improve component parsing and share immutable asset buffers.
+- Keep application-specific logic outside the universal engine through native modules or independent workers.
+- Cover the display features and native module workflow in release verification.
+
 ## create-spark-ssr-rust-app 0.1.0-beta.2 (2027-01-01)
 
 - Pin Spark SSR Rust 0.1.0-beta.2 for new demo and bare apps.

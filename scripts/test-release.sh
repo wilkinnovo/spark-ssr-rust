@@ -9,7 +9,7 @@ cargo build --locked --release --jobs "${CARGO_BUILD_JOBS:-2}"
 export SPARK_TEST_BINARY="$PWD/target/release/spark-ssr-html-rust"
 for test in smoke security bundle guide-example http-jobs http-job-missing \
   html-compression edge_contracts cache_cors rate hosting migrations uploads \
-  relations seo pager multifile schema-modules published-job-cache performance-bindings; do
+  relations seo pager multifile schema-modules published-job-cache performance-bindings engine-ui-parity; do
   python3 "tests/$test.py"
 done
 

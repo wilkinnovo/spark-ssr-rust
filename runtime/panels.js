@@ -226,6 +226,20 @@ function deltaPlans(delta) {
     };
   });
 }
+// Opt in to a visual transition only when a rendered identity changes.
+// Normal snapshot updates are still synchronous and never animate.
+function changedTransition(snapshot) {
+  if (!document.startViewTransition || document.hidden ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  return [...document.querySelectorAll('[id][data-spark-transition-key]')].some(node => {
+    const replacement = snapshot.getElementById(node.id);
+    if (!replacement || replacement.dataset.sparkTransitionKey === undefined ||
+        replacement.dataset.sparkTransitionKey === node.dataset.sparkTransitionKey ||
+        !regions.some(region => region.contains(node))) return false;
+    const rect = node.getBoundingClientRect();
+    return rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
+  });
+}
 function queue() {
   if (navigating) {
     dirtyDuringNavigation = true;
@@ -251,7 +265,7 @@ async function refresh() {
     if (view !== generation) return;
     const type = response.headers.get('content-type') || '';
     if (!response.ok) throw new Error('Missing live snapshot');
-    let updates, nextRevision;
+    let updates, nextRevision, animate = false;
     if (type.includes('application/vnd.spark.delta+json')) {
       const delta = await response.json();
       if (view !== generation) return;
@@ -266,12 +280,26 @@ async function refresh() {
       const snapshot = new DOMParser().parseFromString(await response.text(), 'text/html');
       if (view !== generation) return;
       updates = plans(snapshot).map(plan => () => apply(plan));
+      animate = changedTransition(snapshot);
       nextRevision = snapshot.querySelector('meta[name="spark-live-revision"]')?.content || '';
     } else throw new Error('Unsupported live response');
     const x = window.scrollX, y = window.scrollY;
-    for (const update of updates) update();
+    const patch = () => {
+      if (view !== generation) return;
+      for (const update of updates) update();
+    };
+    if (animate) {
+      const transition = document.startViewTransition(patch);
+      // A skipped visual transition is not a failed data update.
+      transition.ready.catch(() => {});
+      transition.finished.catch(() => {});
+      // The authoritative DOM updates before the animation is finished.
+      // A navigation or newer snapshot must never wait for visual effects.
+      await transition.updateCallbackDone;
+      if (view !== generation) { transition.skipTransition(); return; }
+    } else patch();
     revision = nextRevision;
-    if (document.querySelector("time[data-spark-countdown]")) {
+    if (document.querySelector("time[data-spark-countdown],time[data-spark-countdown-local],[data-spark-local-time],[data-spark-local-title]")) {
       void import("/__spark/countdown.js").catch(() => {});
     }
     window.dispatchEvent(new Event("spark:live"));

@@ -124,39 +124,38 @@ impl Components {
         }
         let mut output = String::with_capacity(html.len());
         let mut cursor = 0;
-        while let Some(tag) = TAG.captures_at(html, cursor) {
-            let whole = tag.get(0).unwrap();
-            output.push_str(&html[cursor..whole.start()]);
-            cursor = whole.end();
-            let Some(name) = tag.get(3).filter(|_| tag[2].is_empty()) else {
-                output.push_str(whole.as_str());
+        while let Some((start, end, open)) = next_tag(html, cursor) {
+            output.push_str(&html[cursor..start]);
+            cursor = end;
+            let whole = &html[start..end];
+            let Some((name, raw_attrs)) = open else {
+                output.push_str(whole);
                 continue;
             };
             // Most tags are ordinary rendered markup; avoid allocating every
             // attribute just to discover there is no component import.
-            if !has_import(&tag[4]) {
-                output.push_str(whole.as_str());
+            if !has_import(raw_attrs) {
+                output.push_str(whole);
                 continue;
             }
-            let attrs = attributes(&tag[4]);
+            let attrs = attributes(raw_attrs);
             let Some(spec) = attrs.iter().find(|a| a.0 == "import").map(|a| a.1.as_str()) else {
-                output.push_str(whole.as_str());
+                output.push_str(whole);
                 continue;
             };
             let Some(file) = spec
                 .strip_prefix("/components/")
                 .or_else(|| spec.strip_prefix("components/"))
             else {
-                output.push_str(whole.as_str());
+                output.push_str(whole);
                 continue;
             };
             let file = file.split(['?', '#']).next().unwrap_or_default();
 
-            let name = name.as_str();
             if is_void(name) {
                 return Err(format!("component host {name} cannot be a void element").into());
             }
-            let children = if whole.as_str().ends_with("/>") {
+            let children = if whole.ends_with("/>") {
                 ""
             } else {
                 let (start, end) = matching_close(html, cursor, name)
@@ -285,6 +284,62 @@ fn is_void(name: &str) -> bool {
     )
 }
 
+/// Return the next tag's byte range and, for an opening tag, its name and
+/// raw attributes. The common ASCII case avoids capturing a whole serialized
+/// component property with the regex engine. TAG remains authoritative for
+/// raw text, comments, Unicode names and malformed input.
+fn next_tag(html: &str, cursor: usize) -> Option<(usize, usize, Option<(&str, &str)>)> {
+    let start = cursor + html[cursor..].find('<')?;
+    let fallback = || {
+        let tag = TAG.captures_at(html, start)?;
+        let span = tag.get(0)?;
+        let open = tag
+            .get(3)
+            .filter(|_| tag[2].is_empty())
+            .map(|name| (name.as_str(), tag.get(4).unwrap().as_str()));
+        Some((span.start(), span.end(), open))
+    };
+    let bytes = html.as_bytes();
+    let closing = bytes.get(start + 1) == Some(&b'/');
+    let first = start + 1 + usize::from(closing);
+    if !bytes.get(first).is_some_and(u8::is_ascii_alphabetic) {
+        return fallback();
+    }
+    let mut end = first + 1;
+    while let Some(&c) = bytes.get(end) {
+        if !c.is_ascii() {
+            return fallback();
+        }
+        if !c.is_ascii_alphanumeric() && !matches!(c, b'_' | b':' | b'-') {
+            break;
+        }
+        end += 1;
+    }
+    let name = &html[first..end];
+    // TAG's word boundary can also match before a colon or dash.
+    if !closing
+        && ["script", "style"].iter().any(|s| {
+            name.get(..s.len())
+                .is_some_and(|p| p.eq_ignore_ascii_case(s))
+        })
+    {
+        return fallback();
+    }
+    let mut quote = None;
+    for (i, &byte) in bytes[end..].iter().enumerate() {
+        match quote {
+            Some(q) if q == byte => quote = None,
+            None if matches!(byte, b'\'' | b'"') => quote = Some(byte),
+            None if byte == b'>' => {
+                let open = (!closing).then_some((name, &html[end..end + i]));
+                return Some((start, end + i + 1, open));
+            }
+            _ => {}
+        }
+    }
+    fallback()
+}
+
 fn matching_close(html: &str, after: usize, name: &str) -> Option<(usize, usize)> {
     let mut depth = 1usize;
     for tag in TAG.captures_iter(&html[after..]) {
@@ -398,6 +453,61 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn component_tag_boundaries_match_full_pattern() {
+        let mut samples = vec![
+            r#"text<x-y attr='a>b' import="a"></x-y><p/>"#.to_owned(),
+            r#"<script> "<span import='hidden'>" </script> tail <aside>"#.to_owned(),
+            r#"<!-- <x import='ignored'> --><style-x><i></style><p>"#.to_owned(),
+            r#"<x foo='broken><y>trailing < span <a title="✓">"#.to_owned(),
+            r#"<tag:other x='>' more="<div>"><a𝟚><ſcript>ignored</script>"#.to_owned(),
+            format!(
+                "<div data-x=\"{}\">tail</div>",
+                "&#123;&quot;λ&gt;".repeat(4096)
+            ),
+        ];
+        for name in [
+            "Div",
+            "custom-name",
+            "a_b:label",
+            "aβ",
+            "svg",
+            "sCrIpT",
+            "STYLE:host",
+            "K",
+            "3",
+            "!",
+        ] {
+            for attrs in [
+                "",
+                "/",
+                " id=1",
+                " x='\"' y=\">\"",
+                " x=\"",
+                " with-é",
+                "><x",
+            ] {
+                samples.push(format!("😎<<{name}{attrs}><a title='>'></{name}>end"));
+            }
+        }
+        for html in samples {
+            let mut cursor = 0;
+            for tag in TAG.captures_iter(&html) {
+                let m = tag.get(0).unwrap();
+                let expected = tag
+                    .get(3)
+                    .filter(|_| tag[2].is_empty())
+                    .map(|n| (n.as_str(), tag.get(4).unwrap().as_str()));
+                assert_eq!(
+                    next_tag(&html, cursor),
+                    Some((m.start(), m.end(), expected))
+                );
+                cursor = m.end();
+            }
+            assert!(next_tag(&html, cursor).is_none());
+        }
+    }
 
     #[test]
     fn renders_props_and_slots_without_leaking_component_script() {

@@ -23,6 +23,7 @@ mod panel_delta;
 mod postgres_db;
 mod rate;
 mod sql;
+mod compact_price;
 mod table_declarations;
 mod template;
 mod uploads;
@@ -128,7 +129,7 @@ struct App {
     pages: BTreeMap<String, Page>,
     error_templates: BTreeMap<u16, template::Template>,
     writes: BTreeMap<String, Write>,
-    assets: BTreeMap<String, (&'static str, Vec<u8>)>,
+    assets: media::Assets,
     media: media::Media,
     browser_streams: browser_stream::Streams,
     browser_order_flow: bool,
@@ -1087,6 +1088,7 @@ fn build(
     native: &NativeRegistry,
     pg: Option<postgres_db::Pg>,
 ) -> Result<Shared> {
+    compact_price::register(&db)?;
     for schema in schema_files(root)? {
         let sql = text_file(&schema).map_err(|e| format!("{}: {e}", schema.display()))?;
         if let Some(pg) = &pg {
@@ -1656,14 +1658,14 @@ fn build(
             return Err("public assets exceed 16 MiB".into());
         }
         let key = format!("/{}", path.strip_prefix(&public)?.display());
-        assets.insert(key, (mime, fs::read(path)?));
+        assets.insert(key, (mime, fs::read(path)?.into()));
     }
     let components = components::Components::load(root)?;
     let component_css = components.style_css();
     if !component_css.is_empty() {
         assets.insert(
             "/__spark/components.css".into(),
-            ("text/css; charset=utf-8", component_css.into_bytes()),
+            ("text/css; charset=utf-8", component_css.into_bytes().into()),
         );
     }
     let mut paged_assets = Vec::new();
@@ -1684,7 +1686,7 @@ fn build(
             return Err("static assets exceed 16 MiB".into());
         }
         let name = format!("/{}", path.strip_prefix(&pages_dir)?.display());
-        assets.entry(name).or_insert((mime, fs::read(path)?));
+        assets.entry(name).or_insert((mime, fs::read(path)?.into()));
     }
     let mut error_templates = BTreeMap::new();
     if pages_dir != root {
@@ -2695,7 +2697,10 @@ fn read_page(app: &App, view: ViewRequest<'_>) -> Result<Response> {
         .unwrap_or(StatusCode::OK);
     let stream_page = app.browser_streams.enabled();
     let suggest_page = html.contains("data-spark-suggest=");
-    let countdown_page = html.contains("data-spark-countdown=");
+    let countdown_page = html.contains("data-spark-countdown=")
+        || html.contains("data-spark-countdown-local=")
+        || html.contains("data-spark-local-time=")
+        || html.contains("data-spark-local-title=");
     let notice_page = app.browser_notifications && html.contains("data-spark-notices=");
     let html = if page.live
         || page.navigation.is_some()
@@ -4384,6 +4389,26 @@ async fn action_script(State(app): State<Shared>) -> Response {
     )
         .into_response()
 }
+async fn gif_export_script(State(app): State<Shared>) -> Response {
+    if !app.browser_actions {
+        return StatusCode::NOT_FOUND.into_response();
+    }
+    (
+        [(header::CONTENT_TYPE, "text/javascript; charset=utf-8")],
+        include_str!("../runtime/gif-export.js"),
+    )
+        .into_response()
+}
+async fn gif_encoder_script(State(app): State<Shared>) -> Response {
+    if !app.browser_actions {
+        return StatusCode::NOT_FOUND.into_response();
+    }
+    (
+        [(header::CONTENT_TYPE, "text/javascript; charset=utf-8")],
+        include_str!("../runtime/vendor/gifenc.mjs"),
+    )
+        .into_response()
+}
 async fn verify_chain_script(State(app): State<Shared>) -> Response {
     if !app.browser_actions {
         return StatusCode::NOT_FOUND.into_response();
@@ -4927,6 +4952,8 @@ pub async fn serve_with_mode(
         .route("/__spark/orderflow.js", get(orderflow_script))
         .route("/__spark/orderflow/bitfinex", get(orderflow_bitfinex))
         .route("/__spark/actions.js", get(action_script))
+        .route("/__spark/gif-export.js", get(gif_export_script))
+        .route("/__spark/gifenc.mjs", get(gif_encoder_script))
         .route("/__spark/image/{source}/{key}", get(source_image))
         .route("/__spark/verify-chain.js", get(verify_chain_script))
         .route("/__spark/ed25519.mjs", get(ed25519_script))

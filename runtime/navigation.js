@@ -134,7 +134,7 @@ if (layout && outlet) {
       if(outlet.querySelector('form[data-spark-suggest]')) {
         void import('/__spark/suggestions.js').catch(()=>{});
       }
-      if (outlet.querySelector('time[data-spark-countdown]')) {
+      if (outlet.querySelector('time[data-spark-countdown],time[data-spark-countdown-local],[data-spark-local-time],[data-spark-local-title]')) {
         void import('/__spark/countdown.js').catch(() => {});
       }
       window.dispatchEvent(new Event('spark:navigation'));
