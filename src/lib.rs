@@ -28,6 +28,7 @@ mod compact_price;
 mod table_declarations;
 mod template;
 mod uploads;
+pub mod worker;
 
 pub use bundle::{build_bundle, mounted_root};
 pub use cli::{dev, schema_plan, schema_plan_force, static_build};
@@ -40,6 +41,7 @@ pub use native::{
 pub use rusqlite::Transaction;
 pub use serde_json::{Value as JsonValue, json};
 pub use sql::Input as RequestInput;
+pub use worker::{WorkerContext, WorkerFn};
 
 use axum::{
     Json, Router,

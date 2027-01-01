@@ -1,7 +1,7 @@
 use crate::{NativeRegistry, Result, build_bundle, dev, mounted_root, serve, serve_with_mode};
 use std::{env, ffi::OsString, path::PathBuf};
 
-const HELP: &str = "Usage: spark-ssr [root] | start [root] | dev [root] | build [root] | bundle [root] | db [diff|push] [--force] [root]";
+const HELP: &str = "Usage: spark-ssr [root] | start [root] | dev [root] | build [root] | bundle [root] | db [diff|push] [--force] [root] | worker <name|--list> [root] [-- args...]";
 
 pub async fn run_cli(native: NativeRegistry, compile_modules: bool) -> Result<()> {
     let mut args = env::args_os().skip(1);
@@ -38,6 +38,47 @@ pub async fn run_cli(native: NativeRegistry, compile_modules: bool) -> Result<()
                 crate::modules::launch(&path)?;
             }
             serve_with_mode(path, native, api, html).await
+        }
+        Some("worker") => {
+            let name = args
+                .next()
+                .ok_or("worker expects a registered name or --list")?;
+            let name = name.to_str().ok_or("worker name must be UTF-8")?;
+            let mut path = None;
+            let mut extra = Vec::new();
+            let mut forwarding = false;
+            for arg in args {
+                if forwarding {
+                    extra.push(
+                        arg.into_string()
+                            .map_err(|_| "worker argument must be UTF-8")?,
+                    );
+                } else if arg == "--" {
+                    forwarding = true;
+                } else if path.replace(PathBuf::from(arg)).is_some() {
+                    return Err(
+                        "worker expects one app root; pass worker arguments after --".into(),
+                    );
+                }
+            }
+            let path = match path {
+                Some(path) => path,
+                None => mounted_root()?.unwrap_or(env::current_dir()?),
+            };
+            if compile_modules {
+                crate::modules::launch(&path)?;
+            }
+            if name == "--list" {
+                if !extra.is_empty() {
+                    return Err("worker --list takes no worker arguments".into());
+                }
+                for worker in native.worker_names() {
+                    println!("{worker}");
+                }
+                Ok(())
+            } else {
+                crate::worker::run(path, &native, name, extra).await
+            }
         }
         Some("dev") => dev(root(args.next())?).await,
         Some("build") => {

@@ -67,7 +67,11 @@ template expression or an optional compiled Rust callback.
   the same database transaction interface on SQLite and PostgreSQL. A custom
   API file can contain `GET → rust:registered_source` or
   `POST → rust:registered_action`. The registry also provides native
-  middleware and verified identity callbacks.
+  middleware and verified identity callbacks. Use `add_worker` and the
+  `worker <name> [root] [-- args...]` command for long-running native tasks.
+  Each named worker holds an app-local singleton lock, opens its own
+  connections, and receives a cooperative SIGINT/SIGTERM shutdown signal
+  through `WorkerContext`. Web server reloads do not start or stop workers.
 - Configured uploads use transactional storage. Multiple distinct field
   names work in native multipart forms; named URL metadata is available via
   `:file.cover`, `:file.field_cover_original`, or `:body.cover`.

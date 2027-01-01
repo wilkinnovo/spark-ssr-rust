@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import sqlite3
 import signal
 import socket
 import subprocess
@@ -12,6 +13,20 @@ from time import monotonic, sleep
 ns = {"__file__": str(Path(__file__).with_name("smoke.py"))}
 exec(Path(ns["__file__"]).read_text().split('if "--auth" in sys.argv:')[0], ns)
 call, engine, server = ns["call"], ns["ENGINE"], ns["server"]
+
+def wait_worker(path, minimum=1, timeout=30):
+    deadline = monotonic() + timeout
+    while monotonic() < deadline:
+        try:
+            with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as db:
+                rows = db.execute("SELECT pid, label FROM beats ORDER BY rowid").fetchall()
+            if len(rows) >= minimum:
+                return rows
+        except (OSError, sqlite3.Error):
+            pass
+        sleep(0.15)
+    raise AssertionError(f"Worker did not reach {minimum} beats: {path}")
+
 
 def wait_page(host, expected, timeout=240):
     deadline = monotonic() + timeout
@@ -39,10 +54,25 @@ with tempfile.TemporaryDirectory(prefix="spark modules ") as folder:
     config = app / "spark.json"
     config.write_text(json.dumps({"db": "sqlite://./state.db", "modules": ["greeting"]}))
     module = app / "modules/greeting.rs"
-    module.write_text('''use spark::{NativeRegistry, Result, json};
+    module.write_text('''use spark::{NativeRegistry, Result, WorkerContext, json};
+use spark::worker::rusqlite;
+use std::time::Duration;
+
+fn ticker(context: &WorkerContext) -> Result<()> {
+    let db = rusqlite::Connection::open(context.root().join("worker.db"))?;
+    db.execute_batch("CREATE TABLE IF NOT EXISTS beats(pid INTEGER,label TEXT)")?;
+    let label = context.args().first().map(String::as_str).unwrap_or("default");
+    while !context.is_stopping() {
+        db.execute("INSERT INTO beats VALUES (?1,?2)", rusqlite::params![std::process::id(), label])?;
+        if !context.wait(Duration::from_millis(150)) { break; }
+    }
+    std::fs::write(context.root().join("worker-stopped"), "clean")?;
+    Ok(())
+}
 
 pub fn register(registry: &mut NativeRegistry) -> Result<()> {
     registry.add_source("greeting", |_| Ok(json!({"message":"Hello"})))?;
+    registry.add_worker("ticker", ticker)?;
     registry.add_action("increment", |tx, _| {
         Ok(tx.execute("UPDATE counter SET total = total + 1", [])?)
     })?;
@@ -69,10 +99,59 @@ pub fn register(registry: &mut NativeRegistry) -> Result<()> {
                             capture_output=True, text=True, timeout=10)
     assert failed.returncode and "checksum verification" in failed.stderr, failed
     assert not list((base / "cache").rglob("sdk.json"))
+    assert not (app / "worker.db").exists()
     with server(app) as host:
         assert "Hello" in call(host, "GET", "/")[2]
         assert call(host, "POST", "/api/increment", {})[0] == 303
         assert ">1<" in call(host, "GET", "/")[2]
+    assert not (app / "worker.db").exists(), "ordinary web commands never start workers"
+    assert subprocess.check_output([engine, "worker", "--list", app], text=True).strip() == "ticker"
+    unknown = subprocess.run([engine, "worker", "unknown", app], capture_output=True, text=True)
+    assert unknown.returncode != 0 and "unknown Spark worker" in unknown.stderr
+    worker = subprocess.Popen([engine, "worker", "ticker", app, "--", "fixture"])
+    try:
+        before = wait_worker(app / "worker.db", 3)
+        assert set(before) == {(worker.pid, "fixture")}
+        duplicate = subprocess.run([engine, "worker", "ticker", app], capture_output=True, text=True, timeout=10)
+        assert duplicate.returncode and "already running" in duplicate.stderr
+        # A worker must keep its own process and heartbeat through web reloads.
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            worker_test_port = probe.getsockname()[1]
+        with subprocess.Popen([engine, "dev", app], env=dict(os.environ, PORT=str(worker_test_port)),
+                              start_new_session=True) as web:
+            try:
+                worker_test_host = f"127.0.0.1:{worker_test_port}"
+                wait_page(worker_test_host, "Hello")
+                module.write_text(module.read_text().replace('"Hello"', '"WorkerIndependent"'))
+                wait_page(worker_test_host, "WorkerIndependent")
+                module.write_text(module.read_text().replace('"WorkerIndependent"', '"Hello"'))
+                wait_page(worker_test_host, "Hello")
+                assert worker.poll() is None
+                after = wait_worker(app / "worker.db", len(before) + 3)
+                assert set(after) == {(worker.pid, "fixture")}
+            finally:
+                os.killpg(web.pid, signal.SIGINT)
+                web.wait(timeout=20)
+    finally:
+        worker.terminate()
+        worker.wait(timeout=10)
+    assert worker.returncode == 0 and (app / "worker-stopped").read_text() == "clean"
+    # The named lock is released after shutdown; no stale lock blocks restart.
+    restarted = subprocess.Popen([engine, "worker", "ticker", app, "--", "restart"])
+    try:
+        count = len(after)
+        deadline = monotonic() + 10
+        while monotonic() < deadline:
+            rows = wait_worker(app / "worker.db", count + 1)
+            if (restarted.pid, "restart") in rows:
+                break
+            count = len(rows)
+        assert (restarted.pid, "restart") in rows
+    finally:
+        restarted.terminate()
+        restarted.wait(timeout=10)
+    assert restarted.returncode == 0
     assert not (app / "Cargo.toml").exists()
     assert not (app / "src").exists()
     assert not (app / ".spark/native/Cargo.toml").exists()
@@ -127,6 +206,44 @@ pub fn register(registry: &mut NativeRegistry) -> Result<()> {
             child.terminate()
             child.wait(timeout=10)
 
+    bundled_worker = subprocess.Popen(
+        [artifact, "worker", "ticker", "--", "bundled"], cwd=deploy,
+        env=dict(os.environ, PATH="/nonexistent"),
+    )
+    try:
+        mounted = list(deploy.glob(".spark-app-*"))
+        assert len(mounted) == 1
+        rows = wait_worker(mounted[0] / "worker.db", 2)
+        assert set(rows) == {(bundled_worker.pid, "bundled")}
+    finally:
+        bundled_worker.terminate()
+        bundled_worker.wait(timeout=10)
+    assert bundled_worker.returncode == 0
+    assert (mounted[0] / "worker-stopped").read_text() == "clean"
+
+    # The independently managed commands can concurrently mount a fresh bundle.
+    race = base / "concurrent-deploy"
+    race.mkdir()
+    race_worker = subprocess.Popen([artifact, "worker", "ticker"], cwd=race,
+                                   env=dict(os.environ, PATH="/nonexistent"))
+    race_web = subprocess.Popen([artifact], cwd=race,
+                                env=dict(os.environ, PORT="0", PATH="/nonexistent"),
+                                stdout=subprocess.PIPE, text=True)
+    try:
+        line = race_web.stdout.readline()
+        assert line.startswith("Spark SSR HTML: "), line
+        assert "Updated" in call(line.rsplit("/", 1)[-1].strip(), "GET", "/")[2]
+        mounted = list(race.glob(".spark-app-*"))
+        assert len(mounted) == 1
+        assert set(wait_worker(mounted[0] / "worker.db", 2)) == {(race_worker.pid, "default")}
+        assert not list(race.glob("*.extract-*"))
+    finally:
+        race_web.terminate()
+        race_worker.send_signal(signal.SIGINT)
+        race_web.wait(timeout=10)
+        race_worker.wait(timeout=10)
+    assert race_worker.returncode == 0
+
     # Module-free projects do not touch Cargo.
     plain = base / "plain"
     (plain / "pages").mkdir(parents=True)
@@ -173,4 +290,4 @@ pub fn register(registry: &mut NativeRegistry) -> Result<()> {
         )
         assert result.returncode != 0 and "Cargo" not in result.stderr, result
 
-print("PASS: fresh HOME and empty PATH; module SDK, registration, data/action, cached build, reload, schema, export, portable bundle, and plain apps")
+print("PASS: fresh HOME and empty PATH; module SDK, registration, data/action, worker singleton and reload isolation, graceful shutdown, schema, export, concurrent portable bundle, and plain apps")

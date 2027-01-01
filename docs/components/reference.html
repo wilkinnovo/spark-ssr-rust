@@ -84,7 +84,11 @@ desired. The provider can create a local account only when signup and
 the same database transaction interface on SQLite and PostgreSQL. A custom
 API file can contain <code>GET -&gt; rust:registered_source</code> or
 <code>POST -&gt; rust:registered_action</code>. The registry also provides native
-middleware and verified identity callbacks.</li>
+middleware and verified identity callbacks. Use <code>add_worker</code> and the
+<code>worker &lt;name&gt; [root] [-- args...]</code> command for long-running native tasks. Each worker
+holds an app-local singleton lock, opens its own connections, and receives a
+cooperative SIGINT/SIGTERM shutdown signal through <code>WorkerContext</code>.
+Web reloads do not start or stop workers.</li>
 <li>Configured uploads use transactional storage. Multiple distinct field
 names work in native multipart forms; named URL metadata is available via
 <code>:file.cover</code>, <code>:file.field_cover_original</code>, or <code>:body.cover</code>.

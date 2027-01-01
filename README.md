@@ -79,6 +79,11 @@ installation, extra configuration or npm package is needed. On first
 use, Spark downloads and verifies its matching compiler SDK in a private
 cache. Later builds reuse it; HTML and SQL apps never download it.
 
+For persistent services, register `registry.add_worker("collector", collect)`
+in the same module and run `npx spark-ssr-rust worker collector` separately.
+Workers own their process, connections and cooperative shutdown. Web reloads
+do not stop them. See the [worker guide](docs/HTML-MODE.md#run-an-independent-background-worker).
+
 ## Spark primitives and compatibility
 
 | Primitive | Rust HTML Mode |
@@ -114,7 +119,7 @@ Create and test a release archive locally (no publishing):
 
 The native server has [its own repository](https://github.com/wilkinnovo/spark-ssr-rust),
 separate from [Spark HTML](https://github.com/wilkinnovo/spark-html).
-The release tag is `v0.1.0-beta.4`; npm uses the `latest` tag for this beta release.
+The release tag is `v0.1.0-beta.5`; npm uses the `latest` tag for this beta release.
 Never publish a binary built on a developer's local distribution as the
 official release; the GitHub workflow builds the supported Ubuntu target.
 

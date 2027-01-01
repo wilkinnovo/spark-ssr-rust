@@ -10,7 +10,7 @@ navigation, interactive themes, and browser APIs use the framework's
 small runtime when enabled. “No application JavaScript” does not mean
 those browser features work with JavaScript disabled.
 
-This guide describes **spark-ssr-rust 0.1.0-beta.4**, the separate
+This guide describes **spark-ssr-rust 0.1.0-beta.5**, the separate
 native Full HTML Mode beta. The initial binary target is Linux x64
 with glibc. It does not replace the Bun-based Spark SSR package.
 
@@ -697,6 +697,60 @@ executable runs without Cargo, Rust or Node.
 
 Register only Rust code you trust: modules run as part of your server.
 
+### Run an independent background worker
+
+Use a worker for a persistent queue consumer, collector or other long-running
+task. Unlike a transactional job, it owns its own connections and process.
+A web request or development reload never interrupts it.
+
+Create `modules/collector.rs`:
+
+```rust
+use spark::{NativeRegistry, Result, WorkerContext};
+use std::time::Duration;
+
+pub fn register(registry: &mut NativeRegistry) -> Result<()> {
+    registry.add_worker("collector", collect)
+}
+
+fn collect(context: &WorkerContext) -> Result<()> {
+    while !context.is_stopping() {
+        // Consume queued work or fetch data using your own connection.
+        if !context.wait(Duration::from_secs(5)) {
+            break;
+        }
+    }
+    Ok(())
+}
+```
+
+Register `"collector"` in the existing `modules` array. Run it separately
+from the web process:
+
+```sh
+bunx spark-ssr-rust worker collector
+# Or: npx spark-ssr-rust worker collector
+```
+
+There is no additional configuration or compiler installation. Each worker
+name can run once per app root. Use `worker --list` to list registered workers.
+For production, start the same named worker under your process supervisor,
+or run `./dist-spark-ssr worker collector` with the bundled executable.
+Normal dev, start and build commands do not start workers implicitly. This
+prevents duplicate consumers and accidental writes during static builds.
+
+`context.root()` locates the app, `context.args()` receives optional arguments
+after `--`, and `context.wait(duration)` wakes on SIGINT or SIGTERM. Keep
+network operations bounded, finish active transactions and return promptly
+when stopping. Worker code changes take effect when that worker is restarted,
+without restarting the web server or other workers.
+
+Use the version-matched `spark::worker::{rusqlite, serde_json, ureq, rustls,
+ring, base64, url}` libraries for native integrations. Arbitrary Cargo
+dependencies are not supported by the install-free compiler SDK.
+Use SQLite WAL or an independent database for shared state, and publish
+changes through a web-side revision job when live panels need to refresh.
+
 ### Run the existing native example
 
 For advanced integrations, the source repository also includes a direct
@@ -710,6 +764,7 @@ Rust launcher at [examples/native_extension.rs](https://github.com/wilkinnovo/sp
 | Database source | `add_db_source` | `data = rust:name` |
 | Transactional action | `add_db_action` | `POST /api/save -> rust:name` |
 | Transactional job | `add_db_job` | `<spark-ssr job="name" every="1m" />` |
+| Independent worker | `add_worker` | `spark-ssr-rust worker name` |
 | Middleware | `add_middleware` | `"middleware": "rust:name"` in spark.json |
 
 Use the database-aware hooks for portability between SQLite and PostgreSQL.

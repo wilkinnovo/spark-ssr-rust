@@ -1,5 +1,13 @@
 # Changelog
 
+## spark-ssr-rust 0.1.0-beta.5 (2027-01-01)
+
+- Register independent long-running Rust workers with the standard module API.
+- Run named workers without starting a web listener or taking its database lock.
+- Stop workers cooperatively on SIGINT or SIGTERM and prevent duplicate instances.
+- Expose version-matched native database, HTTP, JSON and cryptography libraries without Cargo.
+- Verify worker isolation across web reloads and portable deployment.
+
 ## create-spark-ssr-rust-app 0.1.0-beta.3 (2027-01-01)
 
 - Pin Spark SSR Rust 0.1.0-beta.4 for both starter templates.

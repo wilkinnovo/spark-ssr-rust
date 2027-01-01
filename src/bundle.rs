@@ -272,8 +272,20 @@ pub fn mounted_root() -> Result<Option<PathBuf>> {
             let mut f = OpenOptions::new().create_new(true).write(true).open(file)?;
             f.write_all(&raw)?;
         }
-        fs::write(staging.join(".bundle-id"), digest)?;
-        fs::rename(&staging, &root)?;
+        fs::write(staging.join(".bundle-id"), &digest)?;
+        if let Err(error) = fs::rename(&staging, &root) {
+            // Web and worker commands can start the same portable executable
+            // concurrently. Accept only the already verified identical mount.
+            if root
+                .symlink_metadata()
+                .is_ok_and(|meta| meta.file_type().is_dir())
+                && fs::read_to_string(root.join(".bundle-id")).is_ok_and(|id| id == digest)
+            {
+                fs::remove_dir_all(&staging)?;
+            } else {
+                return Err(error.into());
+            }
+        }
         Ok(())
     })();
     if result.is_err() {

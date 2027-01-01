@@ -143,9 +143,27 @@ pub struct NativeRegistry {
     jobs: BTreeMap<String, JobFn>,
     middleware: BTreeMap<String, MiddlewareFn>,
     auth_providers: BTreeMap<String, AuthProviderFn>,
+    workers: BTreeMap<String, crate::WorkerFn>,
 }
 
 impl NativeRegistry {
+    /// Register a standalone native worker, started by the worker CLI.
+    pub fn add_worker(&mut self, name: &str, run: crate::WorkerFn) -> Result<()> {
+        if !crate::worker::valid_name(name) || self.workers.contains_key(name) {
+            return Err("invalid or duplicate Rust worker name".into());
+        }
+        self.workers.insert(name.to_owned(), run);
+        Ok(())
+    }
+
+    pub(crate) fn worker(&self, name: &str) -> Option<crate::WorkerFn> {
+        self.workers.get(name).copied()
+    }
+
+    pub fn worker_names(&self) -> impl Iterator<Item = &str> {
+        self.workers.keys().map(String::as_str)
+    }
+
     pub fn add_db_source(&mut self, name: &str, run: DbSourceFn) -> Result<()> {
         if !crate::identifier(name)
             || self.reads.contains_key(name)

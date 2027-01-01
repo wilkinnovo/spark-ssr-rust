@@ -214,6 +214,7 @@
       <a href="#10-a-real-world-pattern-live-market-dashboards">10. A real-world pattern: live market dashboards</a>
       <a href="#11-use-rust-modules-when-needed">11. Use Rust modules when needed</a>
       <a class="sub" href="#add-a-module-to-your-own-app">Add a module to your own app</a>
+      <a class="sub" href="#run-an-independent-background-worker">Run an independent background worker</a>
       <a class="sub" href="#run-the-existing-native-example">Run the existing native example</a>
       <a class="sub" href="#available-server-hooks">Available server hooks</a>
       <a href="#12-performance-and-production">12. Performance and production</a>
@@ -230,7 +231,7 @@ Spark serves them from a native Rust executable.</p>
 <p>Pages, links and forms work without JavaScript. Spark's optional browser
 runtime adds live updates, persistent navigation, themes and browser APIs.
 You do not need to write application JavaScript or Rust to use them.</p>
-<p>This guide covers <strong>spark-ssr-rust 0.1.0-beta.4</strong> for Linux x64 with
+<p>This guide covers <strong>spark-ssr-rust 0.1.0-beta.5</strong> for Linux x64 with
 glibc and OpenSSL 3. It is separate from the Bun-based Spark SSR package.</p>
 <h2 id="1-start-a-new-project">1. Start a new project</h2>
 <p>Create an app with the generator:</p>
@@ -768,6 +769,48 @@ or system development toolchain is required. Save a module file and the normal
 dev command picks up changes. Plain HTML/SQL apps never download the SDK.
 The bundled <code>dist-spark-ssr</code> executable runs without Cargo, Rust or Node.</p>
 <p>Register only Rust code you trust: modules run as part of your server.</p>
+<h3 id="run-an-independent-background-worker">Run an independent background worker</h3>
+<p>Use a worker for a persistent queue consumer, collector or other long-running
+task. Unlike a transactional job, it owns its own connections and process.
+A web request or development reload never interrupts it.</p>
+<p>Create <code>modules/collector.rs</code>:</p>
+<pre><code class="language-rust">use spark::{NativeRegistry, Result, WorkerContext};
+use std::time::Duration;
+
+pub fn register(registry: &amp;mut NativeRegistry) -&gt; Result&lt;()&gt; {
+    registry.add_worker("collector", collect)
+}
+
+fn collect(context: &amp;WorkerContext) -&gt; Result&lt;()&gt; {
+    while !context.is_stopping() {
+        // Consume queued work or fetch data using your own connection.
+        if !context.wait(Duration::from_secs(5)) {
+            break;
+        }
+    }
+    Ok(())
+}
+</code></pre>
+<p>Register <code>"collector"</code> in the existing <code>modules</code> array. Run it separately
+from the web process:</p>
+<pre><code class="language-sh">bunx spark-ssr-rust worker collector
+# Or: npx spark-ssr-rust worker collector
+</code></pre>
+<p>There is no additional configuration or compiler installation. Each worker
+name can run once per app root. Use <code>worker --list</code> to list registered workers.
+For production, start the same named worker under your process supervisor,
+or run <code>./dist-spark-ssr worker collector</code> with the bundled executable.
+Normal dev, start and build commands do not start workers implicitly. This
+prevents duplicate consumers and accidental writes during static builds.</p>
+<p><code>context.root()</code> locates the app, <code>context.args()</code> receives optional arguments
+after <code>--</code>, and <code>context.wait(duration)</code> wakes on SIGINT or SIGTERM. Keep
+network operations bounded, finish active transactions and return promptly
+when stopping. Worker code changes take effect when that worker is restarted,
+without restarting the web server or other workers.</p>
+<p>Use the version-matched <code>spark::worker::{rusqlite, serde_json, ureq, rustls, ring, base64, url}</code> libraries for native integrations. Arbitrary Cargo
+dependencies are not supported by the install-free compiler SDK.
+Use SQLite WAL or an independent database for shared state, and publish
+changes through a web-side revision job when live panels need to refresh.</p>
 <h3 id="run-the-existing-native-example">Run the existing native example</h3>
 <p>For advanced integrations, the source repository includes a direct Rust launcher at
 <a href="https://github.com/wilkinnovo/spark-ssr-rust/blob/main/examples/native_extension.rs">examples/native_extension.rs</a>.</p>
@@ -781,6 +824,7 @@ The bundled <code>dist-spark-ssr</code> executable runs without Cargo, Rust or N
 <tr><td>Database source</td><td><code>add_db_source</code></td><td><code>data = rust:name</code></td></tr>
 <tr><td>Transactional action</td><td><code>add_db_action</code></td><td><code>POST /api/save -&gt; rust:name</code></td></tr>
 <tr><td>Transactional job</td><td><code>add_db_job</code></td><td><code>&lt;spark-ssr job="name" every="1m" /&gt;</code></td></tr>
+<tr><td>Independent worker</td><td><code>add_worker</code></td><td><code>spark-ssr-rust worker name</code></td></tr>
 <tr><td>Middleware</td><td><code>add_middleware</code></td><td><code>"middleware": "rust:name"</code> in spark.json</td></tr>
 </tbody>
 </table>
