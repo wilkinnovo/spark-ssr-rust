@@ -1,5 +1,10 @@
 # Changelog
 
+## create-spark-ssr-rust-app 0.1.0-beta.3 (2027-01-01)
+
+- Pin Spark SSR Rust 0.1.0-beta.4 for both starter templates.
+- Document automatic module compilation without a system Rust or Cargo install.
+
 ## spark-ssr-rust 0.1.0-beta.4 (2027-01-01)
 
 - Compile registered Rust modules with an on-demand, version-matched compiler SDK.

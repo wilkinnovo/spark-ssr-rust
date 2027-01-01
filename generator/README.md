@@ -61,9 +61,9 @@ is the supported platform for this beta.
 ## Custom Rust modules
 
 Create `modules/greeting.rs` and register `"greeting"` in the
-`modules` array in `spark.json`. Spark generates its own build files.
-Use the same dev and build commands. No extra npm package is needed.
-Custom modules require Rust and Cargo on the build machine, not the
-deployed server.
+`modules` array in `spark.json`. Run the same dev and build commands. Spark downloads its private compiler
+on first use and recompiles changed modules automatically. No Rust, Cargo,
+extra package, or compiler configuration is needed. HTML and SQL projects
+do not download the compiler at all.
 
 [See the module guide](https://wilkinnovo.github.io/spark-ssr-rust/guide.html#add-a-module-to-your-own-app).
