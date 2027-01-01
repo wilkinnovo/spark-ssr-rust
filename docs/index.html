@@ -134,7 +134,7 @@
 </style>
 </head>
 <body>
-  <div import="components/sidebar.html" data-spark-ready="" class="nav-host" name="sidebar"><aside class="sidebar">
+  <div import="components/sidebar.html?v=ec080f60d00e" data-spark-ready="" class="nav-host" name="sidebar"><aside class="sidebar">
   <button class="logo flick-b" type="button" :class="'logo ' + (sparkSeq % 2 ? 'flick-a' : 'flick-b')" title="Toggle theme" aria-label="Toggle theme"><span class="bolt">⚡</span></button>
 
   <!-- desktop rail -->
@@ -184,9 +184,9 @@
 </aside></div>
   <div class="content">
     <template route="/">
-      <div import="components/home"></div>
+      <div import="components/home.html?v=aa0b154b6065"></div>
     </template><div data-spark-route="/">
-      <div import="components/home.html" data-spark-ready="" name="home"><main spark-ignore="" class="shell">
+      <div import="components/home.html?v=aa0b154b6065" data-spark-ready="" name="home"><main spark-ignore="" class="shell">
     <section class="hero">
       <div>
         <p class="eyebrow">Spark SSR Rust · Beta</p>
@@ -303,15 +303,15 @@ pub fn register(registry: &amp;mut NativeRegistry) -&gt; Result&lt;()&gt; {
   </main></div>
     </div>
     <template route="/guide">
-      <div import="components/guide"></div>
+      <div import="components/guide.html?v=040bd92ac53c"></div>
     </template>
     <template route="/reference">
-      <div import="components/reference"></div>
+      <div import="components/reference.html?v=55617bbe1b3b"></div>
     </template>
     <template route="/benchmarks">
-      <div import="components/benchmarks"></div>
+      <div import="components/benchmarks.html?v=7652c48fe740"></div>
     </template>
-    <div import="components/footer.html" data-spark-ready="" name="footer"><footer class="footer">
+    <div import="components/footer.html?v=d5f98774b75b" data-spark-ready="" name="footer"><footer class="footer">
   <div class="row">
     <span class="brand">⚡ SPARK SSR RUST</span>
     <span class="separator">·</span>

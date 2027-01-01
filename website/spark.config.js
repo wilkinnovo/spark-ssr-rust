@@ -2,6 +2,7 @@ import prerender from 'spark-prerender/bun';
 import theme from 'spark-html-theme/bun';
 import font from 'spark-html-font/bun';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
 const base = '/spark-ssr-rust/';
@@ -22,6 +23,13 @@ function entryPaths(deployed) {
           html = html.replaceAll('<a href="' + href + '">', '<a href="' + href + '" aria-current="page">');
         } else {
           html = html.replaceAll('src="' + base + 'assets/', 'src="/assets/');
+          // Hydration fetches components again. Version their URLs so a cached
+          // older component cannot replace freshly prerendered HTML on Pages.
+          html = html.replace(/import="(components\/[\w-]+)(?:\.html)?"/g, (_, path) => {
+            const source = readFileSync(join(import.meta.dirname, 'public', path + '.html'));
+            const version = createHash('sha256').update(source).digest('hex').slice(0, 12);
+            return `import="${path}.html?v=${version}"`;
+          });
         }
         writeFileSync(file, html);
       }
@@ -37,7 +45,7 @@ export default {
       site: 'https://wilkinnovo.github.io/spark-ssr-rust',
       prerender: {
         fetch: async (url) => {
-          const path = String(url);
+          const path = String(url).split('?')[0];
           if (path.startsWith(base + 'components/')) {
             const file = join(import.meta.dirname, 'public', path.slice(base.length));
             return new Response(readFileSync(file, 'utf8'));
