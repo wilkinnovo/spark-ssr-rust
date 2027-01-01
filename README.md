@@ -125,6 +125,6 @@ official release; the GitHub workflow builds the supported Ubuntu target.
 
 The single release workflow runs tests on main and pull requests. Publishing
 requires a matching version tag on main or an explicit manual release from main,
-a public repository, and npm credentials/trusted publishing. The first npm
-publication may require the repository NPM_TOKEN secret; afterward configure
-npm trusted publishing for release.yml. No credentials belong in source.
+a public repository, and npm Trusted Publishing for release.yml. Both the core
+and generator publish through GitHub Actions using OIDC. No long-lived npm
+token or manual authentication is needed for subsequent releases.
