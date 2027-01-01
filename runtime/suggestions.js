@@ -117,7 +117,7 @@ document.addEventListener('submit',event=>{
   const s=state(form);if(!s)return;
   const selected=s.choices[s.index]||(!s.menu.hidden&&form.hasAttribute('data-spark-suggest-select-first')?s.choices[0]:null);
   if(selected){event.preventDefault();selected.click();hide(s);}
-});
+},true);
 document.addEventListener('click',event=>{
   const option=event.target.closest?.(formSelector+' [data-spark-suggest-option]');
   if(option){const s=state(option.closest(formSelector));if(s)hide(s);}
