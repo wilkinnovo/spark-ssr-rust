@@ -1,5 +1,9 @@
 # Changelog
 
+## create-spark-ssr-rust-app 0.1.0-beta.5 (2027-01-01)
+
+- Pin Spark SSR Rust 0.1.0-beta.6 with reload-free native form actions.
+
 ## spark-ssr-rust 0.1.0-beta.6 (2027-01-01)
 
 - Submit regular GET and POST HTML forms in place inside a navigation slot.

@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory(prefix="spark-starter-") as directory:
     project=root/"my-blog"
     r=subprocess.run([cli,project,"--template","demo","--yes"],capture_output=True,text=True); assert r.returncode==0,r.stderr
     config=json.loads((project/"package.json").read_text())
-    assert config["dependencies"]["spark-ssr-rust"]=="0.1.0-beta.5"
+    assert config["dependencies"]["spark-ssr-rust"]=="0.1.0-beta.6"
     assert not (project/"bin/spark-ssr").exists()
     creds=(project/".spark/admin-password").read_text().strip()
     assert len(creds)>=32 and (project/".spark/admin-password").stat().st_mode&0o077==0
