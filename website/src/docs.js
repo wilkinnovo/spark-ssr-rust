@@ -128,10 +128,24 @@ export function watchSections(root) {
   let frame = 0;
   let lockUntil = 0;
 
+  let activeId;
+  const sectionList = toc?.querySelector('nav');
   function active(id) {
+    if (id === activeId) return;
+    activeId = id;
+    let selected;
     for (const a of links) {
-      if (a.hash === '#' + id) a.setAttribute('aria-current', 'location');
-      else a.removeAttribute('aria-current');
+      if (a.hash === '#' + id) {
+        a.setAttribute('aria-current', 'location');
+        selected = a;
+      } else a.removeAttribute('aria-current');
+    }
+    // Keep the current section in the scrollable menu without moving the page.
+    if (!mobile.matches && sectionList && selected && toc.open) {
+      const row = selected.getBoundingClientRect();
+      const list = sectionList.getBoundingClientRect();
+      if (row.top < list.top) sectionList.scrollTop += row.top - list.top;
+      else if (row.bottom > list.bottom) sectionList.scrollTop += row.bottom - list.bottom;
     }
   }
   function update() {

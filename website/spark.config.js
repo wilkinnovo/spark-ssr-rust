@@ -17,6 +17,9 @@ function entryPaths(deployed) {
         let html = readFileSync(file, 'utf8');
         if (deployed) {
           html = html.replaceAll('src="/assets/', 'src="' + base + 'assets/');
+          const styleVersion = createHash('sha256')
+            .update(readFileSync(join(outDir, 'style.css'))).digest('hex').slice(0, 12);
+          html = html.replace('href="style.css"', `href="style.css?v=${styleVersion}"`);
           const route = name === 'index.html' ? '' : name.slice(0, -5);
           const href = base + route;
           // Navigation is already correct before the router hydrates.

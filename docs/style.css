@@ -183,7 +183,7 @@ pre code { background: none; color: inherit; padding: 0; }
   margin: 0 56px;
   padding: 56px 0 72px;
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
+  grid-template-columns: 232px minmax(0, 1fr);
   gap: 48px;
   align-items: start;
 }
@@ -191,32 +191,59 @@ pre code { background: none; color: inherit; padding: 0; }
 .document > aside {
   position: sticky;
   top: 24px;
+  min-width: 0;
   max-height: calc(100vh - 48px);
-  overflow-y: auto;
 }
 
 .document > aside summary {
   display: block;
-  color: var(--muted-dim);
+  color: var(--muted);
   font-size: 11px;
+  font-weight: 500;
   text-transform: uppercase;
   letter-spacing: .12em;
+  padding: 0 10px;
   margin-bottom: 12px;
   cursor: pointer;
 }
 
-.document > aside a {
-  display: block;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.45;
-  padding: 5px 0;
-  overflow-wrap: break-word;
+.document > aside nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: calc(100vh - 84px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-gutter: stable;
+  padding: 2px 4px 2px 0;
 }
 
-.document > aside a:hover { color: var(--text); }
-.document > aside a[aria-current="location"] { color: var(--spark-ink); font-weight: 700; }
-.document > aside a.sub { padding-left: 12px; }
+.document > aside a {
+  display: flex;
+  align-items: center;
+  min-height: 31px;
+  padding: 5px 9px;
+  border-left: 2px solid transparent;
+  border-radius: 3px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  transition: color .12s, background .12s, border-color .12s;
+}
+
+.document > aside a:hover { color: var(--text); background: var(--surface); }
+.document > aside a[aria-current="location"] {
+  color: var(--spark-ink);
+  background: var(--surface-2);
+  border-left-color: var(--spark-ink);
+}
+.document > aside a:focus-visible { outline-offset: -2px; }
+.document > aside a.sub { padding-left: 21px; }
+
 article { min-width: 0; }
 article h1 {
   font-size: clamp(30px, 4vw, 40px);
@@ -275,8 +302,8 @@ article td code { white-space: nowrap; }
     overflow-y: auto;
     margin-top: 8px;
   }
-  .document > aside a { padding: 7px 0; }
-  .document > aside a.sub { padding-left: 12px; }
+  .document > aside a { min-height: 40px; padding: 8px 9px; }
+  .document > aside a.sub { padding-left: 21px; }
   article h2, article h3, #install, #modules, #compatibility { scroll-margin-top: 76px; }
 }
 

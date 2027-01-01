@@ -10,7 +10,7 @@
   <meta name="description" content="Build a full-stack Spark SSR Rust application with HTML, SQL and optional Rust modules.">
   <title>Full HTML Mode guide | Spark SSR Rust</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=da58ba929a68">
 <style data-spark-cloak="">[import]:not([data-spark-ready]),[data-spark-cloak]:not([data-spark-ready]){visibility:hidden!important}</style><style data-spark-cloak="">[import]:not([data-spark-ready]),[data-spark-cloak]:not([data-spark-ready]){visibility:hidden!important}</style><style data-spark="sidebar">[name="sidebar"] .sidebar {
     position: fixed; top: 0; left: 0; width: var(--sidebar-w); height: 100vh;
     background: var(--surface); border-right: 1px solid var(--border); z-index: 100;
@@ -187,39 +187,39 @@
       <div import="components/home.html?v=aa0b154b6065"></div>
     </template>
     <template route="/guide">
-      <div import="components/guide.html?v=040bd92ac53c"></div>
+      <div import="components/guide.html?v=11a3a561b2e0"></div>
     </template><div data-spark-route="/guide">
-      <div import="components/guide.html?v=040bd92ac53c" data-spark-ready="" name="guide"><main spark-ignore="" class="document">
+      <div import="components/guide.html?v=11a3a561b2e0" data-spark-ready="" name="guide"><main spark-ignore="" class="document">
     <aside aria-label="On this page">
       <details class="toc" open>
         <summary>On this page</summary>
         <nav aria-label="Page sections">
-      <a href="#1-start-a-new-project">1. Start a new project</a>
+      <a href="#1-start-a-new-project">Start a project</a>
       <a class="sub" href="#project-structure">Project structure</a>
-      <a href="#2-write-your-first-page">2. Write your first page</a>
+      <a href="#2-write-your-first-page">Your first page</a>
       <a class="sub" href="#components">Components</a>
-      <a href="#3-pages-routes-and-persistent-navigation">3. Pages, routes, and persistent navigation</a>
-      <a href="#4-database-and-queries">4. Database and queries</a>
-      <a href="#5-forms-writes-and-validation">5. Forms, writes, and validation</a>
-      <a href="#6-json-apis">6. JSON APIs</a>
-      <a href="#7-real-time-pages">7. Real-time pages</a>
-      <a href="#8-background-jobs">8. Background jobs</a>
-      <a class="sub" href="#after-a-form-submission">After a form submission</a>
-      <a class="sub" href="#scheduled">Scheduled</a>
-      <a class="sub" href="#reduce-public-html-response-size">Reduce public HTML response size</a>
-      <a class="sub" href="#fetch-json-into-sqlite">Fetch JSON into SQLite</a>
-      <a href="#9-sign-in-uploads-and-advanced-browser-features">9. Sign-in, uploads, and advanced browser features</a>
-      <a class="sub" href="#countdown-to-a-deadline">Countdown to a deadline</a>
-      <a class="sub" href="#same-origin-images-for-canvas-exports">Same-origin images for canvas exports</a>
-      <a href="#10-a-real-world-pattern-live-market-dashboards">10. A real-world pattern: live market dashboards</a>
-      <a href="#11-use-rust-modules-when-needed">11. Use Rust modules when needed</a>
-      <a class="sub" href="#add-a-module-to-your-own-app">Add a module to your own app</a>
-      <a class="sub" href="#run-an-independent-background-worker">Run an independent background worker</a>
-      <a class="sub" href="#run-the-existing-native-example">Run the existing native example</a>
-      <a class="sub" href="#available-server-hooks">Available server hooks</a>
-      <a href="#12-performance-and-production">12. Performance and production</a>
-      <a class="sub" href="#development-and-deployment">Development and deployment</a>
-      <a class="sub" href="#verified-spot-order-flow-for-native-assets">Verified spot order flow for native assets</a>
+      <a href="#3-pages-routes-and-persistent-navigation">Pages &amp; navigation</a>
+      <a href="#4-database-and-queries">Database &amp; queries</a>
+      <a href="#5-forms-writes-and-validation">Forms &amp; validation</a>
+      <a href="#6-json-apis">JSON APIs</a>
+      <a href="#7-real-time-pages">Real-time pages</a>
+      <a href="#8-background-jobs">Background jobs</a>
+      <a class="sub" href="#after-a-form-submission">Form submission jobs</a>
+      <a class="sub" href="#scheduled">Scheduled jobs</a>
+      <a class="sub" href="#reduce-public-html-response-size">Smaller responses</a>
+      <a class="sub" href="#fetch-json-into-sqlite">JSON into SQLite</a>
+      <a href="#9-sign-in-uploads-and-advanced-browser-features">Auth &amp; browser APIs</a>
+      <a class="sub" href="#countdown-to-a-deadline">Countdowns</a>
+      <a class="sub" href="#same-origin-images-for-canvas-exports">Image exports</a>
+      <a href="#10-a-real-world-pattern-live-market-dashboards">Live market dashboards</a>
+      <a href="#11-use-rust-modules-when-needed">Rust modules</a>
+      <a class="sub" href="#add-a-module-to-your-own-app">Create a module</a>
+      <a class="sub" href="#run-an-independent-background-worker">Background workers</a>
+      <a class="sub" href="#run-the-existing-native-example">Native example</a>
+      <a class="sub" href="#available-server-hooks">Server hooks</a>
+      <a href="#12-performance-and-production">Performance &amp; deploy</a>
+      <a class="sub" href="#development-and-deployment">Development &amp; deploy</a>
+      <a class="sub" href="#verified-spot-order-flow-for-native-assets">Verified order flow</a>
       <a class="sub" href="#connection-recovery">Connection recovery</a>
         </nav>
       </details>
@@ -926,10 +926,10 @@ the row state as <code>live</code>, <code>snapshot</code>, or <code>delayed</cod
   </main></div>
     </div>
     <template route="/reference">
-      <div import="components/reference.html?v=55617bbe1b3b"></div>
+      <div import="components/reference.html?v=871f05009654"></div>
     </template>
     <template route="/benchmarks">
-      <div import="components/benchmarks.html?v=7652c48fe740"></div>
+      <div import="components/benchmarks.html?v=8d15c73d6bd7"></div>
     </template>
     <div import="components/footer.html?v=d5f98774b75b" data-spark-ready="" name="footer"><footer class="footer">
   <div class="row">
@@ -950,6 +950,6 @@ the row state as <code>live</code>, <code>snapshot</code>, or <code>delayed</cod
   </div>
 </footer></div>
   </div>
-  <script type="module" src="/spark-ssr-rust/assets/main-c1zp3pz2.js"></script>
+  <script type="module" src="/spark-ssr-rust/assets/main-7d396yen.js"></script>
 </body>
 </html>
