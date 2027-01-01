@@ -10,7 +10,7 @@ navigation, interactive themes, and browser APIs use the framework's
 small runtime when enabled. “No application JavaScript” does not mean
 those browser features work with JavaScript disabled.
 
-This guide describes **spark-ssr-rust 0.1.0-beta.1**, the separate
+This guide describes **spark-ssr-rust 0.1.0-beta.2**, the separate
 native Full HTML Mode beta. The initial binary target is Linux x64
 with glibc. It does not replace the Bun-based Spark SSR package.
 
@@ -61,7 +61,7 @@ example is included with it:
 mkdir my-shelf
 cd my-shelf
 npm init -y
-npm install spark-ssr-rust@beta
+npm install spark-ssr-rust@latest
 cp -R node_modules/spark-ssr-rust/examples/html-mode-guide/. .
 PORT=4100 npx spark-ssr-rust dev
 ```

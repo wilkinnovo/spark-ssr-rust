@@ -1,5 +1,12 @@
 # Changelog
 
+## spark-ssr-rust 0.1.0-beta.2 (2027-01-01)
+
+- Register app Rust modules with a file in `modules/` and its name in `spark.json`.
+- Build, reload and bundle custom modules automatically using the normal Spark commands.
+- Include matching Rust source and lockfile in the npm package; deployed executables need no compiler.
+- Add packed-install native module verification and update the Spark-prerendered documentation.
+
 ## create-spark-ssr-rust-app 0.1.0-beta.1 (2026-12-24)
 
 - Offers two templates: a demo with a blog, private admin, live forms and todos, or a bare-bones HTML starter.

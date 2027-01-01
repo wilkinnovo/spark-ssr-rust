@@ -39,7 +39,7 @@ Spark serves them from a native Rust executable.</p>
 <p>Pages, links and forms work without JavaScript. Spark's optional browser
 runtime adds live updates, persistent navigation, themes and browser APIs.
 You do not need to write application JavaScript or Rust to use them.</p>
-<p>This guide covers <strong>spark-ssr-rust 0.1.0-beta.1</strong> for Linux x64 with
+<p>This guide covers <strong>spark-ssr-rust 0.1.0-beta.2</strong> for Linux x64 with
 glibc and OpenSSL 3. It is separate from the Bun-based Spark SSR package.</p>
 <h2 id="1-start-a-new-project">1. Start a new project</h2>
 <p>Create an app with the generator:</p>
@@ -73,7 +73,7 @@ example is included with it:</p>
 <pre><code class="language-sh">mkdir my-shelf
 cd my-shelf
 npm init -y
-npm install spark-ssr-rust@beta
+npm install spark-ssr-rust@latest
 cp -R node_modules/spark-ssr-rust/examples/html-mode-guide/. .
 PORT=4100 npx spark-ssr-rust dev
 </code></pre>

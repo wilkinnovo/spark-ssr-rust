@@ -86,7 +86,7 @@ jobs:
           node scripts/npm-version-check.mjs
           sha256sum -c SHA256SUMS
           VERSION=$(node -p "require('./package.json').version")
-          npm publish "spark-ssr-rust-$VERSION.tgz" --access public --tag beta --provenance
+          npm publish "spark-ssr-rust-$VERSION.tgz" --access public --tag latest --provenance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Create the GitHub prerelease
