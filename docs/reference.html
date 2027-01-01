@@ -187,12 +187,12 @@
       <div import="components/home.html?v=aa0b154b6065"></div>
     </template>
     <template route="/guide">
-      <div import="components/guide.html?v=11a3a561b2e0"></div>
+      <div import="components/guide.html?v=801df0f6b347"></div>
     </template>
     <template route="/reference">
-      <div import="components/reference.html?v=871f05009654"></div>
+      <div import="components/reference.html?v=a27d5cfb20cc"></div>
     </template><div data-spark-route="/reference">
-      <div import="components/reference.html?v=871f05009654" data-spark-ready="" name="reference"><main spark-ignore="" class="document">
+      <div import="components/reference.html?v=a27d5cfb20cc" data-spark-ready="" name="reference"><main spark-ignore="" class="document">
     <aside aria-label="On this page">
       <details class="toc" open>
         <summary>On this page</summary>
@@ -230,7 +230,7 @@ and <code>redirect</code>/<code>flash</code>. <code>&lt;spark-search for="posts"
 <li><code>&lt;spark-ssr table="posts" live /&gt;</code> enables SSE snapshot reconciliation.
 For explicit keyed regions use <code>data-spark-live</code>, <code>data-spark-key</code> and
 <code>data-spark-cell</code> to get smaller row/cell deltas.</li>
-<li><code>&lt;slot navigate&gt;&lt;/slot&gt;</code> preserves shared layouts across navigation;
+<li><code>&lt;slot navigate&gt;&lt;/slot&gt;</code> preserves shared layouts across link navigation and native GET/POST actions; <code>&lt;form navigate&gt;</code> opts in a standalone page; <code>data-spark-reload</code> opts a form or submit button out;
 the browser's standard full navigation remains available.</li>
 <li>Optional form/shared state uses <code>data-spark-state='{"draft":""}'</code>,
 <code>bind:value="state.draft"</code>, <code>data-spark-text="state.draft"</code>,

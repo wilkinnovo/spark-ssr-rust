@@ -120,7 +120,7 @@ Create and test a release archive locally (no publishing):
 
 The native server has [its own repository](https://github.com/wilkinnovo/spark-ssr-rust),
 separate from [Spark HTML](https://github.com/wilkinnovo/spark-html).
-The release tag is `v0.1.0-beta.5`; npm uses the `latest` tag for this beta release.
+The release tag is `v0.1.0-beta.6`; npm uses the `latest` tag for this beta release.
 Never publish a binary built on a developer's local distribution as the
 official release; the GitHub workflow builds the supported Ubuntu target.
 

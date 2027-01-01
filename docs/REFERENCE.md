@@ -19,7 +19,7 @@ template expression or an optional compiled Rust callback.
 - `<spark-ssr table="posts" live />` enables SSE snapshot reconciliation.
   For explicit keyed regions use `data-spark-live`, `data-spark-key` and
   `data-spark-cell` to get smaller row/cell deltas.
-- `<slot navigate></slot>` preserves shared layouts across navigation;
+- `<slot navigate></slot>` preserves shared layouts across link navigation and native GET/POST form actions; `<form navigate>` opts a standalone HTML page in, and `data-spark-reload` opts a form or submit button out;
   the browser's standard full navigation remains available.
 - Optional form/shared state uses `data-spark-state='{"draft":""}'`,
   `bind:value="state.draft"`, `data-spark-text="state.draft"`,

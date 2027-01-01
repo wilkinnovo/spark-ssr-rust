@@ -187,9 +187,9 @@
       <div import="components/home.html?v=aa0b154b6065"></div>
     </template>
     <template route="/guide">
-      <div import="components/guide.html?v=11a3a561b2e0"></div>
+      <div import="components/guide.html?v=801df0f6b347"></div>
     </template><div data-spark-route="/guide">
-      <div import="components/guide.html?v=11a3a561b2e0" data-spark-ready="" name="guide"><main spark-ignore="" class="document">
+      <div import="components/guide.html?v=801df0f6b347" data-spark-ready="" name="guide"><main spark-ignore="" class="document">
     <aside aria-label="On this page">
       <details class="toc" open>
         <summary>On this page</summary>
@@ -199,6 +199,7 @@
       <a href="#2-write-your-first-page">Your first page</a>
       <a class="sub" href="#components">Components</a>
       <a href="#3-pages-routes-and-persistent-navigation">Pages &amp; navigation</a>
+      <a class="sub" href="#form-actions-without-reload">Form actions</a>
       <a href="#4-database-and-queries">Database &amp; queries</a>
       <a href="#5-forms-writes-and-validation">Forms &amp; validation</a>
       <a href="#6-json-apis">JSON APIs</a>
@@ -231,7 +232,7 @@ Spark serves them from a native Rust executable.</p>
 <p>Pages, links and forms work without JavaScript. Spark's optional browser
 runtime adds live updates, persistent navigation, themes and browser APIs.
 You do not need to write application JavaScript or Rust to use them.</p>
-<p>This guide covers <strong>spark-ssr-rust 0.1.0-beta.5</strong> for Linux x64 with
+<p>This guide covers <strong>spark-ssr-rust 0.1.0-beta.6</strong> for Linux x64 with
 glibc and OpenSSL 3. It is separate from the Bun-based Spark SSR package.</p>
 <h2 id="1-start-a-new-project">1. Start a new project</h2>
 <p>Create an app with the generator:</p>
@@ -379,6 +380,12 @@ work. Use <code>&lt;slot&gt;&lt;/slot&gt;</code> for full document navigation.</
 </code></pre>
 <p>Style <code>[aria-current="page"]</code> in CSS. The marker updates the highlight;
 <code>navigate</code> handles navigation itself.</p>
+<h3 id="form-actions-without-reload">Form actions without a reload</h3>
+<p>Ordinary GET and POST forms inside a navigation slot update in place. Submit buttons can carry a name and value. The Rust action runs once; Spark applies the server-rendered result and keeps the same SSE connection for live updates. No application JavaScript or data polling. Omit <code>redirect</code> to return to the current URL.</p>
+<pre><code class="language-html">&lt;form method="post" action="/api/like" redirect="/"&gt;
+  &lt;button name="id" value="{post.id}"&gt;Like · {post.likes}&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+<p>For a standalone HTML page, add <code>navigate</code> to the form. Use <code>data-spark-reload</code> on a form or button to keep ordinary document navigation. Authentication and external targets keep native behavior. The form also works without the runtime.</p>
 <p>A detail page binds a route parameter directly:</p>
 <pre><code class="language-html">&lt;h1&gt;{book.title}&lt;/h1&gt;
 &lt;p&gt;{book.author}&lt;/p&gt;
@@ -926,7 +933,7 @@ the row state as <code>live</code>, <code>snapshot</code>, or <code>delayed</cod
   </main></div>
     </div>
     <template route="/reference">
-      <div import="components/reference.html?v=871f05009654"></div>
+      <div import="components/reference.html?v=a27d5cfb20cc"></div>
     </template>
     <template route="/benchmarks">
       <div import="components/benchmarks.html?v=8d15c73d6bd7"></div>

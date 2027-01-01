@@ -10,7 +10,7 @@ navigation, interactive themes, and browser APIs use the framework's
 small runtime when enabled. “No application JavaScript” does not mean
 those browser features work with JavaScript disabled.
 
-This guide describes **spark-ssr-rust 0.1.0-beta.5**, the separate
+This guide describes **spark-ssr-rust 0.1.0-beta.6**, the separate
 native Full HTML Mode beta. The initial binary target is Linux x64
 with glibc. It does not replace the Bun-based Spark SSR package.
 
@@ -192,6 +192,26 @@ anchor stays local, and local sign-in redirects retain the layout when
 the destination uses the same layout. No application script is needed.
 Direct visits, reloads, Back/Forward, and normal HTML navigation remain
 available. Use `<slot></slot>` if you prefer full document navigation.
+Native GET and POST forms inside a navigation slot work in place, too.
+Use regular buttons, including named submit buttons. A GET form changes the
+URL like a link; a POST runs the original server action once and applies the
+rendered result, without a document reload. The same SSE connection keeps
+live regions current and changes reach other connected pages. No app
+JavaScript, timer polling, or new API is needed. For example:
+
+```html
+<form method="post" action="/api/like" redirect="/">
+  <button name="id" value="{post.id}">Like · {post.likes}</button>
+</form>
+```
+
+For a standalone page without a shared layout, add `navigate` to a form
+(`<form navigate method="post" ...>`). Use `data-spark-reload` on a form or
+submit button to opt out. Authentication forms, external targets and
+unsupported methods keep native document navigation. When JavaScript is
+unavailable, the same markup submits normally. An uncertain POST is never
+automatically repeated.
+
 To update persistent menu highlights, declare the active state on a link:
 
 ```html

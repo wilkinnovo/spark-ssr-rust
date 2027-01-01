@@ -36,7 +36,7 @@ and <code>redirect</code>/<code>flash</code>. <code>&lt;spark-search for=&quot;p
 <li><code>&lt;spark-ssr table=&quot;posts&quot; live /&gt;</code> enables SSE snapshot reconciliation.
 For explicit keyed regions use <code>data-spark-live</code>, <code>data-spark-key</code> and
 <code>data-spark-cell</code> to get smaller row/cell deltas.</li>
-<li><code>&lt;slot navigate&gt;&lt;/slot&gt;</code> preserves shared layouts across navigation;
+<li><code>&lt;slot navigate&gt;&lt;/slot&gt;</code> preserves shared layouts across link navigation and native GET/POST actions; <code>&lt;form navigate&gt;</code> opts in a standalone page; <code>data-spark-reload</code> opts a form or submit button out;
 the browser's standard full navigation remains available.</li>
 <li>Optional form/shared state uses <code>data-spark-state='{&quot;draft&quot;:&quot;&quot;}'</code>,
 <code>bind:value=&quot;state.draft&quot;</code>, <code>data-spark-text=&quot;state.draft&quot;</code>,
