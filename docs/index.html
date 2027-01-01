@@ -7,7 +7,7 @@
 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Native Rust server rendering for HTML and SQL applications.">
+  <meta name="description" content="Native Rust server rendering for HTML and SQL applications. Add custom Rust modules without installing Rust or Cargo.">
   <title>Spark SSR Rust</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
   <link rel="stylesheet" href="style.css">
@@ -194,12 +194,14 @@
         <p class="lede">Write pages in HTML and queries in SQL. Spark renders them on a native Rust server. It handles forms, database jobs and live updates without application JavaScript.</p>
         <div class="buttons">
           <a class="button primary" href="#install">Get started</a>
+          <a class="button" href="#modules">Rust modules</a>
           <a class="button" href="https://github.com/wilkinnovo/spark-ssr-rust">Source on GitHub</a>
         </div>
         <div class="stats">
           <span class="pill green">Linux x64</span>
           <span class="pill">MIT</span>
           <span class="pill">Native executable</span>
+          <span class="pill green">No Rust or Cargo install</span>
         </div>
       </div>
       <div class="card code-card">
@@ -247,7 +249,7 @@ cd my-app
 npm install spark-ssr-rust@latest
 npm run dev</code></pre>
       <p>Open the address printed by the server.</p>
-      <p>Read the <a href="guide">guide</a> to learn how to write pages, queries and forms.</p>
+      <p>Read the <a href="guide">guide</a> to learn how to write pages, queries and forms. You can add <a href="#modules">custom Rust modules</a> to either template.</p>
       <details>
         <summary>Start with an empty project</summary>
         <pre><code class="language-sh">mkdir my-app
@@ -259,6 +261,37 @@ printf '&lt;h1&gt;Hello, Spark!&lt;/h1&gt;\n' &gt; pages/index.html
 npx spark-ssr-rust dev</code></pre>
       </details>
       <p>The beta targets Linux x64 with glibc and OpenSSL 3. Once installed, the server runs without Node or Bun.</p>
+    </section>
+
+    <section id="modules">
+      <p class="eyebrow">Native extensions</p>
+      <h2>Write Rust. No Rust or Cargo installation.</h2>
+      <p>Add a Rust file when HTML and SQL are not enough. There is no Cargo.toml, separate backend, or extra package to install. Spark handles compilation for you.</p>
+
+      <h3>1. Create <code>modules/greeting.rs</code></h3>
+      <pre><code class="language-rust">use spark::{NativeRegistry, Result, json};
+
+pub fn register(registry: &amp;mut NativeRegistry) -&gt; Result&lt;()&gt; {
+    registry.add_source("greeting", |_| {
+        Ok(json!({ "message": "Hello from Rust!" }))
+    })
+}</code></pre>
+
+      <h3>2. Register the module in <code>spark.json</code></h3>
+      <p>Add the name to the existing modules array, keeping the rest of your app's settings.</p>
+      <pre><code class="language-json">{
+  "modules": ["greeting"]
+}</code></pre>
+
+      <h3>3. Use it in <code>pages/index.html</code></h3>
+      <pre><code class="language-html">&lt;h1&gt;{greeting.message}&lt;/h1&gt;
+
+&lt;spark-ssr&gt;
+  greeting = rust:greeting
+&lt;/spark-ssr&gt;</code></pre>
+      <p>Save the file and run <code>bun run dev</code> or <code>npm run dev</code> as usual. The dev server picks up module changes automatically.</p>
+      <p class="note">On first use, Spark downloads and verifies a matching compiler SDK in its private cache. You never install Rust, Cargo, or a system development toolchain. HTML and SQL apps do not need the SDK.</p>
+      <p>Modules can also register scheduled jobs, request handlers and independent background workers. See the <a href="guide.html#11-use-rust-modules-when-needed">Rust module guide</a> for the available hooks and examples.</p>
     </section>
 
     <section id="compatibility">
@@ -297,6 +330,6 @@ npx spark-ssr-rust dev</code></pre>
   </div>
 </footer></div>
   </div>
-  <script type="module" src="/spark-ssr-rust/assets/main-2n94bb3n.js"></script>
+  <script type="module" src="/spark-ssr-rust/assets/main-c1zp3pz2.js"></script>
 </body>
 </html>

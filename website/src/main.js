@@ -27,7 +27,7 @@ if (!globalThis.__SPARK_PRERENDER__) {
 }
 
 const descriptions = {
-  '/': 'Native Rust server rendering for HTML and SQL applications.',
+  '/': 'Native Rust server rendering for HTML and SQL applications. Add custom Rust modules without installing Rust or Cargo.',
   '/guide': 'Build a full-stack Spark SSR Rust application with HTML, SQL and optional Rust modules.',
   '/reference': 'Spark SSR Rust HTML mode reference: syntax, data, browser features, and deployment.',
   '/benchmarks': 'Reproducible Spark SSR Rust and Bun benchmark results.'

@@ -6,7 +6,8 @@ from the Bun-based server.
 
 Pages, components, database queries, forms and jobs are declared in HTML
 and SQL. The server runs as a native Rust executable. Spark provides
-the optional browser code for live updates and navigation.
+the optional browser code for live updates and navigation. Add
+[custom Rust modules](#custom-rust-modules) without installing Rust or Cargo.
 
 [Documentation](https://wilkinnovo.github.io/spark-ssr-rust/) ·
 [Full HTML Mode guide](docs/HTML-MODE.md) ·

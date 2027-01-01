@@ -137,12 +137,12 @@ h1, h2, h3 { line-height: 1.25; }
   font-weight: 700;
 }
 
-#install, #compatibility {
+#install, #modules, #compatibility {
   border-top: 1px solid var(--border);
   padding: 40px 0;
 }
 
-#install h2, #compatibility h2 { margin: 0 0 14px; font-size: 24px; letter-spacing: -.02em; }
+#install h2, #modules h2, #compatibility h2 { margin: 0 0 14px; font-size: 24px; letter-spacing: -.02em; }
 p { margin: 10px 0; line-height: 1.75; color: var(--muted); }
 strong { color: var(--text); font-weight: 600; }
 summary { cursor: pointer; color: var(--text); }
@@ -277,7 +277,7 @@ article td code { white-space: nowrap; }
   }
   .document > aside a { padding: 7px 0; }
   .document > aside a.sub { padding-left: 12px; }
-  article h2, article h3, #install, #compatibility { scroll-margin-top: 76px; }
+  article h2, article h3, #install, #modules, #compatibility { scroll-margin-top: 76px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
