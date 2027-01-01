@@ -1,5 +1,10 @@
 # Changelog
 
+## create-spark-ssr-rust-app 0.1.0-beta.2 (2027-01-01)
+
+- Pin Spark SSR Rust 0.1.0-beta.2 for new demo and bare apps.
+- Document the file-and-register workflow for custom Rust modules.
+
 ## spark-ssr-rust 0.1.0-beta.2 (2027-01-01)
 
 - Register app Rust modules with a file in `modules/` and its name in `spark.json`.

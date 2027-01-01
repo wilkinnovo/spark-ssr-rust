@@ -5,7 +5,7 @@ Create a Spark SSR Rust app with HTML and SQL. Choose the full demo or a bare-bo
 ## Get started
 
 ```sh
-npm create spark-ssr-rust-app@beta my-app
+npm create spark-ssr-rust-app@latest my-app
 cd my-app
 npm install
 npm run dev
@@ -14,7 +14,7 @@ npm run dev
 Or use Bun:
 
 ```sh
-bun create spark-ssr-rust-app@beta my-app
+bun create spark-ssr-rust-app@latest my-app
 cd my-app
 bun install
 bun run dev
@@ -30,7 +30,7 @@ The generator prompts you to choose one of two templates:
 For a noninteractive install, pass `--template demo` or `--template bare`.
 
 ```sh
-npm create spark-ssr-rust-app@beta my-app -- --template bare
+npm create spark-ssr-rust-app@latest my-app -- --template bare
 ```
 
 Open the address printed by the server. Port 3000 is the default;

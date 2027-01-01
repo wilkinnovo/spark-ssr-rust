@@ -15,7 +15,7 @@ test('scaffold depends on core, generates private credentials, refuses overwrite
   assert.equal(r.status,0,r.stderr);
   const pkg=JSON.parse(readFileSync(join(target,'package.json'),'utf8'));
   assert.equal(pkg.name,'my-app');
-  assert.equal(pkg.dependencies['spark-ssr-rust'], '0.1.0-beta.1');
+  assert.equal(pkg.dependencies['spark-ssr-rust'], '0.1.0-beta.2');
   assert.equal(pkg.dependencies['spark-ssr'], undefined);
   assert.ok(!existsSync(join(target,'bin/spark-ssr')));
   assert.equal(statSync(join(target,'.spark/admin-password')).mode&0o077,0);
@@ -33,7 +33,7 @@ test('bare starter has no auth, sample data or private credentials', () => {
   const r = spawnSync(process.execPath, [cli, target, '--template', 'bare', '--yes'], {encoding:'utf8'});
   assert.equal(r.status, 0, r.stderr);
   const pkg = JSON.parse(readFileSync(join(target, 'package.json'), 'utf8'));
-  assert.equal(pkg.dependencies['spark-ssr-rust'], '0.1.0-beta.1');
+  assert.equal(pkg.dependencies['spark-ssr-rust'], '0.1.0-beta.2');
   assert.match(readFileSync(join(target, 'pages/index.html'), 'utf8'), /Hello, Spark!/);
   assert.ok(!existsSync(join(target, '.spark')));
   assert.ok(!existsSync(join(target, 'seed')));

@@ -17,17 +17,17 @@ the optional browser code for live updates and navigation.
 Choose a demo app with a blog, private admin pages and live forms, or a bare-bones HTML starter. Both use the published Linux x64 Rust beta.
 
 ```sh
-npm create spark-ssr-rust-app@beta my-app
+npm create spark-ssr-rust-app@latest my-app
 cd my-app
 npm install
 npm run dev
 ```
 
-Or start with `bun create spark-ssr-rust-app@beta my-app`, then
+Or start with `bun create spark-ssr-rust-app@latest my-app`, then
 `bun install` and `bun run dev`. The default port is 3000;
 set PORT to change it. The demo prints the initial author login and saves its random credentials in `.spark/`. The bare starter has no auth or sample data.
 
-Skip the template prompt with `npm create spark-ssr-rust-app@beta my-app -- --template bare` (or `--template demo`).
+Skip the template prompt with `npm create spark-ssr-rust-app@latest my-app -- --template bare` (or `--template demo`).
 
 ### Start without the generator
 

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-const coreVersion = '0.1.0-beta.1';
+const coreVersion = '0.1.0-beta.2';
 const templates = { demo: 'template-ssr', bare: 'template-bare' };
 
 const help = `create-spark-ssr-rust-app v${manifest.version}

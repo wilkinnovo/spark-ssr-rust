@@ -19,7 +19,7 @@ with glibc. It does not replace the Bun-based Spark SSR package.
 Use the app generator to create a full demo app or a bare-bones HTML starter.
 
 ```sh
-npm create spark-ssr-rust-app@beta my-app
+npm create spark-ssr-rust-app@latest my-app
 cd my-app
 npm install
 npm run dev
@@ -28,7 +28,7 @@ npm run dev
 Bun works too:
 
 ```sh
-bun create spark-ssr-rust-app@beta my-app
+bun create spark-ssr-rust-app@latest my-app
 cd my-app
 bun install
 bun run dev
@@ -42,8 +42,8 @@ Choose one of two templates at the prompt:
 Skip the prompt by specifying the template:
 
 ```sh
-npm create spark-ssr-rust-app@beta my-app -- --template bare
-# Or: npm create spark-ssr-rust-app@beta my-app -- --template demo
+npm create spark-ssr-rust-app@latest my-app -- --template bare
+# Or: npm create spark-ssr-rust-app@latest my-app -- --template demo
 ```
 
 Open the address shown in the terminal. The default port is 3000;

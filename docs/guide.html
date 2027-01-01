@@ -234,13 +234,13 @@ You do not need to write application JavaScript or Rust to use them.</p>
 glibc and OpenSSL 3. It is separate from the Bun-based Spark SSR package.</p>
 <h2 id="1-start-a-new-project">1. Start a new project</h2>
 <p>Create an app with the generator:</p>
-<pre><code class="language-sh">npm create spark-ssr-rust-app@beta my-app
+<pre><code class="language-sh">npm create spark-ssr-rust-app@latest my-app
 cd my-app
 npm install
 npm run dev
 </code></pre>
 <p>Bun works too:</p>
-<pre><code class="language-sh">bun create spark-ssr-rust-app@beta my-app
+<pre><code class="language-sh">bun create spark-ssr-rust-app@latest my-app
 cd my-app
 bun install
 bun run dev
@@ -251,7 +251,7 @@ bun run dev
 <li><strong>Bare bones:</strong> one HTML page, minimal configuration and no sample data or authentication.</li>
 </ul>
 <p>To skip the prompt, pass <code>--template bare</code> or <code>--template demo</code>:</p>
-<pre><code class="language-sh">npm create spark-ssr-rust-app@beta my-app -- --template bare
+<pre><code class="language-sh">npm create spark-ssr-rust-app@latest my-app -- --template bare
 </code></pre>
 <p>Open the address shown in the terminal. The default port is 3000;
 use <code>PORT=4100 npm run dev</code> for a different port. The demo generates a
