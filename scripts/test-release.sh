@@ -12,7 +12,7 @@ export SPARK_MODULE_SDK_ARCHIVE="$PWD/spark-module-sdk-$(node -p 'require("./pac
 export SPARK_TEST_BINARY="$PWD/target/release/spark-ssr-html-rust"
 for test in smoke security bundle guide-example http-jobs http-job-missing \
   html-compression edge_contracts cache_cors rate hosting migrations uploads \
-  relations seo pager multifile schema-modules published-job-cache performance-bindings engine-ui-parity; do
+  relations seo pager native-actions multifile schema-modules published-job-cache performance-bindings engine-ui-parity; do
   python3 "tests/$test.py"
 done
 

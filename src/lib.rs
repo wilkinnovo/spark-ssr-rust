@@ -1565,7 +1565,10 @@ fn build(
         }
         let markup = jobs_re.replace_all(&source, "");
         let markup = blocks.replace_all(&markup, "");
-        let (markup, _, navigation) = compat::layout_sources(&pages_dir, &path, &markup)?;
+        let (mut markup, _, mut navigation) = compat::layout_sources(&pages_dir, &path, &markup)?;
+        if navigation.is_none() && config["__static"] != Value::Bool(true) {
+            (markup, navigation) = compat::standalone_navigation(&pages_dir, &path, &markup)?;
+        }
         let live = config["__static"] != Value::Bool(true)
             && (declarations.live || (live_panels && markup.contains("data-spark-live")));
         let navigation = if config["__static"] == Value::Bool(true) {

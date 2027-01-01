@@ -289,6 +289,37 @@ pub(crate) fn errors(outcome: &Value, body: Data) -> Data {
 
 use serde_json::Value;
 
+// A standalone HTML page can opt into the same navigation runtime with
+// a single <form navigate>. Its body is the outlet, scoped to that page.
+pub(crate) fn standalone_navigation(
+    root: &Path,
+    page: &Path,
+    markup: &str,
+) -> Result<(String, Option<String>)> {
+    static NAVIGATE: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"(?i)\s(?:navigate)(?:\s|=|/?>)").unwrap()
+    });
+    static BODY: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r#"(?is)(<body\b(?:[^>'"]|"[^"]*"|'[^']*')*>)(.*?)(</body\s*>)"#).unwrap()
+    });
+    if !FORM.find_iter(markup).any(|m| NAVIGATE.is_match(m.as_str())) {
+        return Ok((markup.to_owned(), None));
+    }
+    let Some(body) = BODY.captures(markup) else {
+        return Ok((markup.to_owned(), None));
+    };
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    let mut hash = DefaultHasher::new();
+    ("standalone", page.strip_prefix(root)?).hash(&mut hash);
+    let content = format!(
+        r#"{}<div data-spark-outlet tabindex="-1">{}</div>{}"#,
+        &body[1], &body[2], &body[3]
+    );
+    let span = body.get(0).unwrap();
+    let html = format!("{}{}{}", &markup[..span.start()], content, &markup[span.end()..]);
+    Ok((html, Some(format!("{:x}", hash.finish()))))
+}
+
 pub(crate) fn layout_sources(
     root: &Path,
     page: &Path,

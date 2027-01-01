@@ -1,5 +1,12 @@
 # Changelog
 
+## spark-ssr-rust 0.1.0-beta.6 (2027-01-01)
+
+- Submit regular GET and POST HTML forms in place inside a navigation slot.
+- Keep the SSE connection mounted and broadcast server-side action changes as before.
+- Opt standalone pages in with a form navigate attribute; retain native HTML fallback.
+- Preserve form validation, focus and scroll; never automatically retry an uncertain POST.
+
 ## create-spark-ssr-rust-app 0.1.0-beta.4 (2027-01-01)
 
 - Pin the published Spark SSR Rust 0.1.0-beta.5 in both templates.
