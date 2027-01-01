@@ -1,5 +1,10 @@
 # Changelog
 
+## create-spark-ssr-rust-app 0.1.0-beta.4 (2027-01-01)
+
+- Pin the published Spark SSR Rust 0.1.0-beta.5 in both templates.
+- Publish via GitHub Trusted Publishing without a long-lived npm token.
+
 ## spark-ssr-rust 0.1.0-beta.5 (2027-01-01)
 
 - Register independent long-running Rust workers with the standard module API.
