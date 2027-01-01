@@ -74,10 +74,10 @@ pub fn register(registry: &mut NativeRegistry) -> Result<()> {
 
 Add `"modules": ["greeting"]` to `spark.json`, then use
 `greeting = rust:greeting` in a `<spark-ssr>` block.
-The usual dev and build commands compile the module. There is no
-app-specific Cargo manifest, launcher or extra npm package. Rust and its
-build dependencies are required on the build machine only. Apps that
-use HTML and SQL alone don't require a Rust toolchain.
+The usual dev and build commands compile the module. No Rust or Cargo
+installation, extra configuration or npm package is needed. On first
+use, Spark downloads and verifies its matching compiler SDK in a private
+cache. Later builds reuse it; HTML and SQL apps never download it.
 
 ## Spark primitives and compatibility
 
@@ -114,7 +114,7 @@ Create and test a release archive locally (no publishing):
 
 The native server has [its own repository](https://github.com/wilkinnovo/spark-ssr-rust),
 separate from [Spark HTML](https://github.com/wilkinnovo/spark-html).
-The release tag is `v0.1.0-beta.3`; npm uses the `latest` tag for this beta release.
+The release tag is `v0.1.0-beta.4`; npm uses the `latest` tag for this beta release.
 Never publish a binary built on a developer's local distribution as the
 official release; the GitHub workflow builds the supported Ubuntu target.
 

@@ -17,3 +17,6 @@
 /website/node_modules/
 /website/dist/
 /website/vercel.json
+
+/module-sdk.json
+/spark-module-sdk-*.tar.gz

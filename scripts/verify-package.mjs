@@ -9,8 +9,11 @@ const archive = resolve(process.argv[2]);
 const root = mkdtempSync(join(tmpdir(), 'spark-rust-installed-'));
 try {
   const entries = execFileSync('tar', ['-tzf', archive], { encoding: 'utf8' }).trim().split('\n');
-  for (const file of ['bin/spark-ssr-rust', 'Cargo.toml', 'Cargo.lock', 'src/lib.rs', 'runtime/navigation.js']) {
+  for (const file of ['bin/spark-ssr-rust', 'runtime/navigation.js', 'module-sdk.json']) {
     assert.ok(entries.includes('package/' + file), 'Missing from package: ' + file);
+  }
+  for (const file of ['Cargo.toml', 'Cargo.lock', 'src/lib.rs']) {
+    assert.ok(!entries.includes('package/' + file), 'Unneeded compiler build source: ' + file);
   }
   assert.ok(!entries.some(p => /(?:^|\/)(?:\.env[^/]*|\.spark|node_modules|target)(?:\/|$)|\.(?:sqlite3?|db|pem|key|tgz)(?:$|[-.])/.test(p)),
     'Private data or build artifacts found in the package');
@@ -29,14 +32,14 @@ try {
     stdio: 'inherit',
     env: {...process.env, SPARK_TEST_BINARY: binary, SPARK_GUIDE_EXAMPLE: join(installed, 'examples/html-mode-guide')}
   });
-  // The package also builds registered app modules using its matching source.
+  // The installed package must work without Cargo, rustc or CC on PATH.
+  // The same verified release SDK is provided locally before it is published.
   execFileSync('python3', ['tests/native-modules.py'], {
     stdio: 'inherit',
     env: {
       ...process.env,
       SPARK_TEST_BINARY: join(root, 'node_modules/.bin/spark-ssr-rust'),
-      CARGO_TARGET_DIR: process.env.CARGO_TARGET_DIR || resolve('target'),
-      CARGO_BUILD_JOBS: process.env.CARGO_BUILD_JOBS || '2'
+      SPARK_MODULE_SDK_ARCHIVE: process.env.SPARK_MODULE_SDK_ARCHIVE || resolve(`spark-module-sdk-${pkg.version}-linux-x64.tar.gz`)
     }
   });
   console.log('PASS: clean install, package manifest, installed CLI and included example.');

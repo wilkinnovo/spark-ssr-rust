@@ -58,22 +58,16 @@ fn write_changed(path: &Path, content: &[u8]) -> Result<()> {
     Ok(())
 }
 
-fn engine(root: &Path) -> Result<PathBuf> {
-    // npm installs the matching source alongside bin/. Source builds use target/.
+fn engine() -> Result<PathBuf> {
+    // npm puts the versioned SDK manifest beside bin/. The maintainer's
+    // source build has the same manifest after building the release SDK.
     let exe = std::env::current_exe()?;
     for path in exe.ancestors().skip(1) {
-        if path == root && !path.join("src/lib.rs").is_file() {
-            continue;
-        }
-        if path.join("Cargo.toml").is_file()
-            && path.join("Cargo.lock").is_file()
-            && path.join("src/modules.rs").is_file()
-            && path.join("runtime/navigation.js").is_file()
-        {
+        if path.join("module-sdk.json").is_file() {
             return Ok(path.to_owned());
         }
     }
-    Err("Spark engine source is missing; use the matching Spark SSR Rust package".into())
+    Err("Spark's compiler SDK manifest is missing; use the matching Spark SSR Rust package".into())
 }
 
 pub(crate) fn launch(root: &Path) -> Result<()> {
@@ -99,69 +93,97 @@ pub(crate) fn launch(root: &Path) -> Result<()> {
         let file = file.to_str().ok_or("module path must be UTF-8")?;
         source.push_str(&format!("#[path = {file:?}]\nmod module_{index};\n"));
     }
-    source.push_str("\n#[tokio::main]\nasync fn main() -> spark::Result<()> {\n");
+    source.push_str("\nfn main() -> spark::Result<()> {\n");
     source.push_str("    let mut registry = spark::NativeRegistry::default();\n");
     for index in 0..names.len() {
         source.push_str(&format!("    module_{index}::register(&mut registry)?;\n"));
     }
-    source.push_str("    spark::run_cli(registry, false).await\n}\n");
+    source.push_str("    tokio::runtime::Builder::new_multi_thread().enable_all().build()?.block_on(spark::run_cli(registry, false))\n}\n");
 
-    let engine = engine(&root)?;
-    let engine_path = engine.to_str().ok_or("engine path must be UTF-8")?;
+    let engine = engine()?;
     let cache = root.join(".spark");
     dir(&cache)?;
     let project = cache.join("native");
     dir(&project)?;
-    let src = project.join("src");
-    dir(&src)?;
-    let hash = format!("{:x}", Sha256::digest(root.as_os_str().as_encoded_bytes()));
-    let binary = format!("spark-app-{}", &hash[..16]);
-    let manifest = format!(
-        "[package]\nname = {binary:?}\nversion = \"0.1.0\"\nedition = \"2024\"\n\n\
-        [dependencies]\nspark = {{ package = \"spark-ssr-html-rust\", path = {engine_path:?} }}\n\
-        tokio = {{ version = \"1\", features = [\"macros\", \"rt-multi-thread\"] }}\n"
-    );
-    write_changed(&project.join("Cargo.toml"), manifest.as_bytes())?;
-    write_changed(&src.join("main.rs"), source.as_bytes())?;
-    let mut lock = fs::read_to_string(engine.join("Cargo.lock"))?;
-    let entry = lock
-        .find("[[package]]\nname = \"spark-ssr-html-rust\"")
-        .ok_or("Spark engine lockfile is missing its package entry")?;
-    lock.insert_str(
-        entry,
-        &format!(
-            "[[package]]\nname = {binary:?}\nversion = \"0.1.0\"\n\
-            dependencies = [\n \"spark-ssr-html-rust\",\n \"tokio\",\n]\n\n"
-        ),
-    );
-    write_changed(&project.join("Cargo.lock"), lock.as_bytes())?;
-    let target = project.join("target");
-    let target = std::env::var_os("CARGO_TARGET_DIR")
-        .map(PathBuf::from)
-        .unwrap_or(target);
-    let target = if target.is_absolute() {
-        target
-    } else {
-        std::env::current_dir()?.join(target)
-    };
-    let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
-    let status = Command::new(cargo)
-        .arg("build")
-        .arg("--release")
-        .arg("--locked")
-        .arg("--manifest-path")
-        .arg(project.join("Cargo.toml"))
-        .arg("--target-dir")
-        .arg(&target)
-        .status()
-        .map_err(|err| format!("Rust modules require Cargo at build time: {err}"))?;
-    if !status.success() {
-        return Err("Spark Rust module build failed; see compiler output above".into());
+    let sdk = crate::module_sdk::prepare(&engine, &root)?;
+    let mut digest = Sha256::new();
+    digest.update(sdk.digest.as_bytes());
+    digest.update(source.as_bytes());
+    // Hash the module tree, including nested files brought in with Rust's mod
+    // and include directives. Ordinary page edits can reuse the native binary.
+    let mut files = Vec::new();
+    crate::files(&folder, &mut files)?;
+    files.sort();
+    for path in files {
+        if path.symlink_metadata()?.file_type().is_file() {
+            let name = path.as_os_str().as_encoded_bytes();
+            let bytes = fs::read(&path)?;
+            digest.update(name.len().to_le_bytes());
+            digest.update(name);
+            digest.update(bytes.len().to_le_bytes());
+            digest.update(bytes);
+        }
+    }
+    let hash = format!("{:x}", digest.finalize());
+    let executable = project.join(format!("spark-app-{hash}"));
+    if !executable.is_file() {
+        use std::fs::OpenOptions;
+        let lock = OpenOptions::new()
+            .create(true)
+            .truncate(false)
+            .write(true)
+            .open(project.join("compile.lock"))?;
+        lock.lock()?;
+        if !executable.is_file() {
+            let main = project.join(format!("main-{hash}.rs"));
+            write_changed(&main, source.as_bytes())?;
+            let output = project.join(format!(".spark-app-{hash}-{}", std::process::id()));
+            let linker = sdk
+                .root
+                .join("toolchain/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld/ld.lld");
+            let status = Command::new(sdk.root.join("toolchain/bin/rustc"))
+                .args(["--edition=2024", "--crate-name", "spark_app"])
+                .args([
+                    "-C",
+                    "opt-level=2",
+                    "-C",
+                    "strip=symbols",
+                    "-C",
+                    "linker-flavor=ld",
+                ])
+                .arg("-C")
+                .arg(format!("linker={}", linker.display()))
+                .arg("-C")
+                .arg(format!(
+                    "link-arg={}",
+                    sdk.root.join("native/Scrt1.o").display()
+                ))
+                .args([
+                    "-C",
+                    "link-arg=--dynamic-linker=/lib64/ld-linux-x86-64.so.2",
+                ])
+                .arg("-L")
+                .arg(format!("dependency={}", sdk.root.join("deps").display()))
+                .arg("-L")
+                .arg(format!("native={}", sdk.root.join("native").display()))
+                .arg("-L")
+                .arg(format!("native={}", sdk.root.join("system").display()))
+                .arg("--extern")
+                .arg(format!("spark={}", sdk.spark.display()))
+                .arg("--extern")
+                .arg(format!("tokio={}", sdk.tokio.display()))
+                .arg(&main)
+                .arg("-o")
+                .arg(&output)
+                .status()?;
+            if !status.success() {
+                let _ = fs::remove_file(&output);
+                return Err("Spark Rust module build failed; see compiler output above".into());
+            }
+            fs::rename(&output, &executable)?;
+        }
     }
     // Replace the base process so signals, ports and the dev watcher work normally.
-    let executable = target
-        .join("release")
-        .join(format!("{binary}{}", std::env::consts::EXE_SUFFIX));
     let mut command = Command::new(executable);
     command.args(std::env::args_os().skip(1));
     #[cfg(unix)]

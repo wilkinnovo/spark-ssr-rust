@@ -13,7 +13,7 @@ ns = {"__file__": str(Path(__file__).with_name("smoke.py"))}
 exec(Path(ns["__file__"]).read_text().split('if "--auth" in sys.argv:')[0], ns)
 call, engine, server = ns["call"], ns["ENGINE"], ns["server"]
 
-def wait_page(host, expected, timeout=120):
+def wait_page(host, expected, timeout=240):
     deadline = monotonic() + timeout
     while monotonic() < deadline:
         try:
@@ -27,6 +27,12 @@ def wait_page(host, expected, timeout=120):
 
 with tempfile.TemporaryDirectory(prefix="spark modules ") as folder:
     base = Path(folder)
+    os.environ["HOME"] = str(base / "home")
+    os.environ["XDG_CACHE_HOME"] = str(base / "cache")
+    os.environ["PATH"] = "/nonexistent"
+    for key in ("CARGO", "RUSTC", "RUSTUP_HOME", "CARGO_HOME", "CARGO_TARGET_DIR"):
+        os.environ.pop(key, None)
+    assert not shutil.which("cargo") and not shutil.which("rustc") and not shutil.which("cc")
     app = base / "app"
     (app / "pages").mkdir(parents=True)
     (app / "modules").mkdir()
@@ -56,13 +62,28 @@ pub fn register(registry: &mut NativeRegistry) -> Result<()> {
   POST /api/increment -> rust:increment
 </spark-ssr>
 ''')
+    corrupt = base / "wrong-sdk.tar.gz"
+    corrupt.write_bytes(b"invalid compiler SDK")
+    failed = subprocess.run([engine, "start", app],
+                            env=dict(os.environ, SPARK_MODULE_SDK_ARCHIVE=str(corrupt)),
+                            capture_output=True, text=True, timeout=10)
+    assert failed.returncode and "checksum verification" in failed.stderr, failed
+    assert not list((base / "cache").rglob("sdk.json"))
     with server(app) as host:
         assert "Hello" in call(host, "GET", "/")[2]
         assert call(host, "POST", "/api/increment", {})[0] == 303
         assert ">1<" in call(host, "GET", "/")[2]
     assert not (app / "Cargo.toml").exists()
     assert not (app / "src").exists()
-    assert (app / ".spark/native/Cargo.toml").is_file()
+    assert not (app / ".spark/native/Cargo.toml").exists()
+    assert not (app / ".spark/native/Cargo.lock").exists()
+    assert not list((base / "cache").rglob("cargo"))
+    assert list((app / ".spark/native").glob("spark-app-*"))
+    cached = list((app / ".spark/native").glob("spark-app-*"))[0]
+    timestamp = cached.stat().st_mtime_ns
+    # Unchanged modules are not recompiled by another ordinary command.
+    subprocess.run([engine, "db", "diff", app], check=True)
+    assert cached.stat().st_mtime_ns == timestamp
 
     # No module-specific commands: use normal CLI for schema and static export.
     subprocess.run([engine, "db", "diff", app], check=True)
@@ -114,6 +135,34 @@ pub fn register(registry: &mut NativeRegistry) -> Result<()> {
     assert "Plain" in (plain / "dist-html/index.html").read_text()
     assert not (plain / ".spark/native").exists()
 
+    # Adding the file and its registration to a running plain dev project
+    # must work without restarting Spark manually.
+    live = base / "live"
+    (live / "pages").mkdir(parents=True)
+    (live / "modules").mkdir()
+    (live / "pages/index.html").write_text("<h1>Before module</h1>")
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    child = subprocess.Popen([engine, "dev", live], env=dict(os.environ, PORT=str(port)),
+                             start_new_session=True)
+    try:
+        host = f"127.0.0.1:{port}"
+        wait_page(host, "Before module")
+        assert not (live / ".spark/native").exists()
+        (live / "modules/greeting.rs").write_text("""use spark::{NativeRegistry, Result, json};
+pub fn register(registry: &mut NativeRegistry) -> Result<()> {
+  registry.add_source("greeting", |_| Ok(json!({"message":"Added live"})))
+}
+""")
+        (live / "spark.json").write_text(json.dumps({"modules": ["greeting"]}))
+        (live / "pages/index.html").write_text("<h1>{greeting.message}</h1>\n<spark-ssr>\n greeting = rust:greeting\n</spark-ssr>")
+        wait_page(host, "Added&#32;live")
+        assert not (live / ".spark/native/Cargo.toml").exists()
+    finally:
+        os.killpg(child.pid, signal.SIGINT)
+        child.wait(timeout=20)
+
     # Bad registration is rejected before running compiler or unregistered code.
     for entries in [["../bad"], ["missing"]]:
         (plain / "spark.json").write_text(json.dumps({"modules": entries}))
@@ -124,4 +173,4 @@ pub fn register(registry: &mut NativeRegistry) -> Result<()> {
         )
         assert result.returncode != 0 and "Cargo" not in result.stderr, result
 
-print("PASS: module registration, data/action, reload, schema, export, bundle without compiler, and plain apps")
+print("PASS: fresh HOME and empty PATH; module SDK, registration, data/action, cached build, reload, schema, export, portable bundle, and plain apps")

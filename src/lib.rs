@@ -17,6 +17,7 @@ mod magic;
 mod mail;
 mod media;
 mod modules;
+mod module_sdk;
 mod native;
 mod notifications;
 mod panel_delta;

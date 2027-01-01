@@ -230,7 +230,7 @@ Spark serves them from a native Rust executable.</p>
 <p>Pages, links and forms work without JavaScript. Spark's optional browser
 runtime adds live updates, persistent navigation, themes and browser APIs.
 You do not need to write application JavaScript or Rust to use them.</p>
-<p>This guide covers <strong>spark-ssr-rust 0.1.0-beta.3</strong> for Linux x64 with
+<p>This guide covers <strong>spark-ssr-rust 0.1.0-beta.4</strong> for Linux x64 with
 glibc and OpenSSL 3. It is separate from the Bun-based Spark SSR package.</p>
 <h2 id="1-start-a-new-project">1. Start a new project</h2>
 <p>Create an app with the generator:</p>
@@ -761,10 +761,11 @@ exports one <code>register</code> function, which can register multiple hooks.</
 <pre><code class="language-sh">npm run dev
 npm run build
 </code></pre>
-<p>Spark generates the Rust build files inside <code>.spark/native/</code>.
-It compiles registered modules with the matching engine and reuses its build cache.
-The Rust toolchain and system build dependencies are needed <strong>only on the build machine</strong>.
-The first build may fetch Rust dependencies. Plain HTML/SQL apps need none of this.
+<p>Spark downloads its matching, checksum-verified compiler SDK the first time
+you use a module. It caches the compiler privately and compiles your files
+against the prebuilt engine. No Rust or Cargo installation, Cargo manifest,
+or system development toolchain is required. Save a module file and the normal
+dev command picks up changes. Plain HTML/SQL apps never download the SDK.
 The bundled <code>dist-spark-ssr</code> executable runs without Cargo, Rust or Node.</p>
 <p>Register only Rust code you trust: modules run as part of your server.</p>
 <h3 id="run-the-existing-native-example">Run the existing native example</h3>

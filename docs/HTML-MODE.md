@@ -10,7 +10,7 @@ navigation, interactive themes, and browser APIs use the framework's
 small runtime when enabled. “No application JavaScript” does not mean
 those browser features work with JavaScript disabled.
 
-This guide describes **spark-ssr-rust 0.1.0-beta.3**, the separate
+This guide describes **spark-ssr-rust 0.1.0-beta.4**, the separate
 native Full HTML Mode beta. The initial binary target is Linux x64
 with glibc. It does not replace the Bun-based Spark SSR package.
 
@@ -687,12 +687,13 @@ npm run dev
 npm run build
 ```
 
-Spark generates the Rust build files inside `.spark/native/`. It compiles
-registered modules with the matching engine and reuses the build cache.
-The Rust toolchain (Cargo and Rust compiler) and system build dependencies
-are needed **only on the build machine**. The first build may fetch Rust
-dependencies. A plain HTML/SQL app needs none of this. The bundled
-`dist-spark-ssr` executable runs without Cargo, Rust or Node.
+Spark downloads its matching, checksum-verified compiler SDK the first time
+you use a module. It keeps the compiler in a private cache and compiles only
+the application code against the prebuilt engine. There is no Rust or Cargo
+installation, no Cargo manifest, and no system development toolchain required.
+Save a module file and the normal dev command picks up changes automatically.
+Plain HTML/SQL apps never download the SDK. The bundled `dist-spark-ssr`
+executable runs without Cargo, Rust or Node.
 
 Register only Rust code you trust: modules run as part of your server.
 

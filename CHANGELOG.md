@@ -1,5 +1,11 @@
 # Changelog
 
+## spark-ssr-rust 0.1.0-beta.4 (2027-01-01)
+
+- Compile registered Rust modules with an on-demand, version-matched compiler SDK.
+- No Cargo, Rust installation, development packages or application build configuration.
+- Reuse compiled modules during ordinary development and keep plain HTML/SQL apps lightweight.
+
 ## spark-ssr-rust 0.1.0-beta.3 (2027-01-01)
 
 - Add compact SQLite price labels and browser-local timestamps.
